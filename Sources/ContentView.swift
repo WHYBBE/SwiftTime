@@ -25,11 +25,17 @@ struct ContentView: View {
                     }
                     .tag(0)
 
+                lifeYearsTab
+                    .tabItem {
+                        Label("Life in Years", systemImage: "calendar")
+                    }
+                    .tag(1)
+
                 lifeWeeksTab
                     .tabItem {
                         Label("Life in Weeks", systemImage: "square.grid.3x3.fill")
                     }
-                    .tag(1)
+                    .tag(2)
             }
         }
         .toolbar {
@@ -58,10 +64,19 @@ struct ContentView: View {
 
                 progressSection
 
-                lifeYearsSection
-
                 statsSection
             }
+            .padding(40)
+        }
+    }
+
+    private var lifeYearsTab: some View {
+        ScrollView {
+            LifeYearsGridView(
+                totalYears: settings.expectedLifespan,
+                yearsLived: timeData.yearsLived
+            )
+            .frame(maxWidth: .infinity)
             .padding(40)
         }
     }
@@ -125,13 +140,6 @@ struct ContentView: View {
                 color: .pink
             )
         }
-    }
-
-    private var lifeYearsSection: some View {
-        LifeYearsGridView(
-            totalYears: settings.expectedLifespan,
-            yearsLived: timeData.yearsLived
-        )
     }
 
     private var statsSection: some View {
