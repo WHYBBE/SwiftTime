@@ -1,8 +1,8 @@
 import SwiftUI
+import Combine
 
 struct ContentView: View {
-    @State private var birthDate = Calendar.current.date(byAdding: .year, value: -30, to: Date()) ?? Date()
-    @State private var expectedLifespan = 80
+    @EnvironmentObject private var settings: AppSettings
     @State private var currentTime = Date()
     @State private var showSettings = false
     @State private var selectedTab = 0
@@ -10,7 +10,7 @@ struct ContentView: View {
     let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var timeData: TimeData {
-        TimeData(birthDate: birthDate, expectedLifespan: expectedLifespan)
+        settings.timeData
     }
 
     var body: some View {
@@ -31,23 +31,20 @@ struct ContentView: View {
                     }
                     .tag(1)
             }
-
-            VStack {
-                HStack {
-                    Spacer()
-                    Button(action: { showSettings.toggle() }) {
-                        Image(systemName: "gearshape.fill")
-                            .font(.system(size: 20))
-                            .foregroundColor(.white.opacity(0.6))
-                            .padding()
-                    }
-                    .buttonStyle(.plain)
+        }
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button(action: { showSettings.toggle() }) {
+                    Image(systemName: "gearshape.fill")
+                        .font(.system(size: 15, weight: .semibold))
+                        .frame(width: 30, height: 30)
+                        .contentShape(Circle())
                 }
-                Spacer()
+                .help("设置")
             }
         }
         .sheet(isPresented: $showSettings) {
-            SettingsView(birthDate: $birthDate, expectedLifespan: $expectedLifespan)
+            SettingsView()
         }
         .onReceive(timer) { _ in
             currentTime = Date()
@@ -123,7 +120,7 @@ struct ContentView: View {
             )
 
             ProgressBarView(
-                title: "Life (\(String(format: "%.1f", timeData.age)) / \(expectedLifespan) years)",
+                title: "Life (\(String(format: "%.1f", timeData.age)) / \(settings.expectedLifespan) years)",
                 progress: timeData.lifeProgress,
                 color: .pink
             )
@@ -132,7 +129,7 @@ struct ContentView: View {
 
     private var lifeYearsSection: some View {
         LifeYearsGridView(
-            totalYears: expectedLifespan,
+            totalYears: settings.expectedLifespan,
             yearsLived: timeData.yearsLived
         )
     }
@@ -168,7 +165,7 @@ struct ContentView: View {
 
                 StatCard(
                     title: "Days Remaining",
-                    value: "\(Int(Double(expectedLifespan) * 365.25 - timeData.age * 365.25))",
+                    value: "\(Int(Double(settings.expectedLifespan) * 365.25 - timeData.age * 365.25))",
                     color: .orange
                 )
             }

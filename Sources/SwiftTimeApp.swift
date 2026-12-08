@@ -4,14 +4,22 @@ import AppKit
 @main
 struct SwiftTimeApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    @StateObject private var settings = AppSettings()
 
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environmentObject(settings)
         }
         .windowStyle(.hiddenTitleBar)
         .commands {
             CommandGroup(replacing: .newItem) { }
+        }
+
+        // Standard app menu: SwiftTime ▸ Settings… (⌘,)
+        Settings {
+            SettingsView(showsDoneButton: false)
+                .environmentObject(settings)
         }
     }
 }

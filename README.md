@@ -1,0 +1,51 @@
+# SwiftTime
+
+macOS 人生时间 / 进度可视化应用（SwiftUI，macOS 14+）。
+
+功能：年/月/周/日进度、人生周网格、统计卡片；设置可从窗口工具栏右上角齿轮（Liquid Glass）或 `⌘,` 打开，修改即时生效并持久化。
+
+## 用 Xcode 打开
+
+```bash
+open SwiftTime.xcodeproj
+```
+
+选择 `SwiftTime` scheme → Run 即可。
+
+## 命令行构建
+
+Xcode 工程由 [XcodeGen](https://github.com/yonaskolb/XcodeGen) 根据 `project.yml` 生成：
+
+```bash
+brew install xcodegen   # 首次
+xcodegen generate
+xcodebuild -project SwiftTime.xcodeproj -scheme SwiftTime \
+  -destination 'platform=macOS' -configuration Debug build
+```
+
+修改 `project.yml`（新增文件/目标/签名设置）后重新执行 `xcodegen generate` 即可。
+`Sources/` 目录下的文件会被自动纳入 target，无需手动改工程。
+
+## Swift Package 方式
+
+项目同时保留 `Package.swift`，可继续使用：
+
+```bash
+swift build
+swift run SwiftTime
+```
+
+## 签名 / 沙盒
+
+- Bundle ID：`com.swifttime.app`
+- 开发团队：`N92PMG7782`（Personal Team）
+- 主应用**未开启沙盒**（`SwiftTime.entitlements`），方便与后续小组件共享文件。
+
+## 目录
+
+| 路径 | 说明 |
+|------|------|
+| `Sources/` | 应用源码 |
+| `project.yml` | XcodeGen 工程描述（工程配置的唯一来源） |
+| `SwiftTime.xcodeproj` | 生成产物，可直接打开 |
+| `SwiftTime.entitlements` | 主应用权限 |

@@ -1,39 +1,55 @@
 import SwiftUI
 
 struct SettingsView: View {
-    @Binding var birthDate: Date
-    @Binding var expectedLifespan: Int
-    @Environment(\.dismiss) var dismiss
+    @EnvironmentObject private var settings: AppSettings
+    @Environment(\.dismiss) private var dismiss
+
+    /// Hidden in the standard Settings scene (⌘,), shown when presented as a sheet.
+    var showsDoneButton = true
 
     var body: some View {
-        VStack(spacing: 24) {
-            Text("Settings")
-                .font(.system(size: 28, weight: .bold))
-                .padding(.top, 20)
-
-            Form {
-                DatePicker(
-                    "Birth Date",
-                    selection: $birthDate,
-                    displayedComponents: .date
-                )
-                .datePickerStyle(.graphical)
-
-                Stepper(
-                    "Expected Lifespan: \(expectedLifespan) years",
-                    value: $expectedLifespan,
-                    in: 1...120
-                )
+        VStack(spacing: 20) {
+            VStack(spacing: 6) {
+                Text("Settings")
+                    .font(.system(size: 28, weight: .bold))
+                Text("设置会保存在本机，并立即应用到主窗口与菜单栏面板。")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
             }
-            .formStyle(.grouped)
-            .scrollContentBackground(.hidden)
+            .padding(.top, 8)
 
-            Button("Done") {
-                dismiss()
+            GlassCard(cornerRadius: 18) {
+                VStack(spacing: 18) {
+                    DatePicker(
+                        "Birth Date",
+                        selection: $settings.birthDate,
+                        displayedComponents: .date
+                    )
+                    .datePickerStyle(.graphical)
+
+                    Divider()
+
+                    Stepper(value: $settings.expectedLifespan, in: 1...120) {
+                        HStack {
+                            Text("Expected Lifespan")
+                            Spacer()
+                            Text("\(settings.expectedLifespan) years")
+                                .monospacedDigit()
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
             }
-            .buttonStyle(.borderedProminent)
-            .padding(.bottom, 20)
+
+            if showsDoneButton {
+                Button("Done") {
+                    dismiss()
+                }
+                .glassButton(prominent: true)
+                .keyboardShortcut(.defaultAction)
+            }
         }
-        .frame(width: 400, height: 500)
+        .padding(24)
+        .frame(width: 420)
     }
 }
