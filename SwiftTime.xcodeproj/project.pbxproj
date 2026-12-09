@@ -223,7 +223,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.swifttime.app;
+				PRODUCT_BUNDLE_IDENTIFIER = me.whynbnb.SwiftTime;
 				PRODUCT_NAME = SwiftTime;
 				SDKROOT = macosx;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -245,7 +245,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.swifttime.app;
+				PRODUCT_BUNDLE_IDENTIFIER = me.whynbnb.SwiftTime;
 				PRODUCT_NAME = SwiftTime;
 				SDKROOT = macosx;
 				SWIFT_EMIT_LOC_STRINGS = YES;

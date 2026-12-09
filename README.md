@@ -37,7 +37,7 @@ swift run SwiftTime
 
 ## 签名 / 沙盒
 
-- Bundle ID：`com.swifttime.app`
+- Bundle ID：`me.whynbnb.SwiftTime`
 - 开发团队：`N92PMG7782`（Personal Team）
 - 主应用**未开启沙盒**（`SwiftTime.entitlements`），方便与后续小组件共享文件。
 

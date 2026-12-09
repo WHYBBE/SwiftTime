@@ -1,7 +1,7 @@
 name: SwiftTime
 
 options:
-  bundleIdPrefix: com.swifttime
+  bundleIdPrefix: me.whynbnb
   deploymentTarget:
     macOS: "14.0"
   createIntermediateGroups: true
@@ -25,7 +25,7 @@ targets:
       - path: Sources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.swifttime.app
+        PRODUCT_BUNDLE_IDENTIFIER: me.whynbnb.SwiftTime
         PRODUCT_NAME: SwiftTime
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: SwiftTime
