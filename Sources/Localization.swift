@@ -127,6 +127,7 @@ enum LocalizedKey: String {
     case previousYear
     case nextYear
     case goToToday
+    case unknownMonth
 
     // Calendar settings
     case weekStart
@@ -183,12 +184,13 @@ enum L10n {
         .weekStartMonday: "Monday",
 
         .forebruarySubtitle: "Every month is already here — drag to find it",
-        .dragHint: "Drag left or right to change month · Inspired by Ilya Birman's Forebruary",
+        .dragHint: "Drag the window to align a month · Inspired by Ilya Birman's Forebruary",
         .previousMonth: "Previous month",
         .nextMonth: "Next month",
         .previousYear: "Previous year",
         .nextYear: "Next year",
         .goToToday: "Go to today",
+        .unknownMonth: "Unknown",
     ]
 
     private static let chinese: [LocalizedKey: String] = [
@@ -234,11 +236,12 @@ enum L10n {
         .weekStartMonday: "周一",
 
         .forebruarySubtitle: "每个月份都已在这里 —— 拖动去寻找它",
-        .dragHint: "左右拖动切换月份 · 灵感来自 Ilya Birman 的 Forebruary",
+        .dragHint: "拖动窗口对准月份 · 灵感来自 Ilya Birman 的 Forebruary",
         .previousMonth: "上个月",
         .nextMonth: "下个月",
         .previousYear: "上一年",
         .nextYear: "下一年",
         .goToToday: "回到今天",
+        .unknownMonth: "未知",
     ]
 }

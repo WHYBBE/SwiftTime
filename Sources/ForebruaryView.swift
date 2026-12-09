@@ -6,17 +6,20 @@ import AppKit
 ///
 /// The surface always contains the same diagonal arrangement of the numbers
 /// 1–31. A seven-column window selects a month shape: its left column is
-/// decided by the weekday of the 1st. Instead of reproducing the paper frame,
-/// the selected month is highlighted with a glass outline and the surrounding
-/// dates fade into the background.
+/// decided by the weekday of the 1st. The window can rest anywhere on the
+/// surface; the app reads it like a physical card and tries to recognise the
+/// month from where it was left. If it cannot, it reports an unknown month.
 struct ForebruaryView: View {
     @EnvironmentObject private var settings: AppSettings
 
-    @State private var displayedMonth: Date = ForebruaryCalendar.startOfMonth(for: Date())
+    /// Fractional 1-based column where the window's left edge sits.
+    @State private var windowLeft: CGFloat = ForebruaryView.initialWindowLeft()
     @State private var now = Date()
-    @State private var isFollowingToday = true
-    @State private var dragOffset: CGFloat = 0
+    @State private var year = ForebruaryCalendar.calendar.component(.year, from: Date())
+    @State private var anchorMonth = ForebruaryCalendar.calendar.component(.month, from: Date())
     @State private var isDragging = false
+    @State private var dragStartLeft: CGFloat?
+    @State private var didInitialize = false
 
     private let columns = 13
     private let rows = 6
@@ -43,15 +46,15 @@ struct ForebruaryView: View {
             .padding(40)
             .frame(maxWidth: .infinity)
         }
-        .onReceive(refreshTimer) { date in
-            now = date
-            guard isFollowingToday else { return }
-            let current = ForebruaryCalendar.startOfMonth(for: date)
-            if current != displayedMonth {
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
-                    displayedMonth = current
-                }
-            }
+        .onReceive(refreshTimer) { now = $0 }
+        .onAppear {
+            guard !didInitialize else { return }
+            didInitialize = true
+            now = Date()
+            calibrateWindowToAnchor(animated: false)
+        }
+        .onChange(of: settings.weekStart) { _, _ in
+            calibrateWindowToAnchor(animated: false)
         }
     }
 
@@ -112,8 +115,8 @@ struct ForebruaryView: View {
         } label: {
             Text(monthTitle)
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundColor(.primary)
-                .frame(width: 150)
+                .foregroundColor(recognizedMonth == nil ? .secondary : .primary)
+                .frame(width: 170)
                 .contentShape(Rectangle())
         }
         .menuStyle(.borderlessButton)
@@ -181,7 +184,12 @@ struct ForebruaryView: View {
                             NSCursor.arrow.set()
                         }
                     }
-                    .highPriorityGesture(dragGesture)
+                    .highPriorityGesture(dragGesture(cell: cell))
+
+                cardMonthLabel
+                    .padding(.top, 12)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .allowsHitTesting(false)
             }
         }
         .aspectRatio(
@@ -190,10 +198,28 @@ struct ForebruaryView: View {
         )
     }
 
+    private var cardMonthLabel: some View {
+        Text(monthTitle)
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundColor(.primary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(.ultraThinMaterial, in: Capsule())
+            .overlay(
+                Capsule()
+                    .strokeBorder(Color.primary.opacity(0.12), lineWidth: 1)
+            )
+            .opacity(isDragging || recognizedMonth == nil ? 1 : 0)
+            .animation(.easeInOut(duration: 0.15), value: isDragging)
+            .animation(.easeInOut(duration: 0.15), value: recognizedMonth)
+    }
+
     private func surface(cell: CGFloat) -> some View {
-        let baseStart = frameStartColumn
-        let start = previewStartColumn(cell: cell, baseStart: baseStart)
-        let monthLength = calendar.range(of: .day, in: .month, for: displayedMonth)?.count ?? 31
+        let windowStart = windowLeft - 1
+        let windowEnd = windowStart + CGFloat(windowColumns)
+        let hasMonth = recognizedMonth != nil
+        let monthLength = recognizedMonthLength ?? 31
+        let firstWeekday = recognizedDate.map { calendar.component(.weekday, from: $0) }
 
         return ZStack(alignment: .topLeading) {
             ForEach(0..<(columns * rows), id: \.self) { index in
@@ -202,14 +228,15 @@ struct ForebruaryView: View {
                 let day = row * 7 + column - 6
 
                 if (1...31).contains(day) {
-                    let inWindow = column >= start
-                        && column < start + windowColumns
-                        && day <= monthLength
-                    let isWeekend = inWindow && isWeekendColumn(column - start)
+                    let center = CGFloat(column) - 0.5
+                    let inFrame = center > windowStart && center < windowEnd
+                    let validDay = !hasMonth || day <= monthLength
+                    let lit = inFrame && validDay
+                    let weekend = lit && isWeekend(day: day, firstWeekday: firstWeekday)
 
                     Text("\(day)")
-                        .font(.system(size: cell * 0.33, weight: inWindow ? .semibold : .regular))
-                        .foregroundColor(numberColor(inWindow: inWindow, weekend: isWeekend))
+                        .font(.system(size: cell * 0.33, weight: lit ? .semibold : .regular))
+                        .foregroundColor(numberColor(inWindow: lit, weekend: weekend))
                         .frame(width: cell, height: cell)
                         .offset(x: CGFloat(column - 1) * cell, y: CGFloat(row) * cell)
                 }
@@ -227,7 +254,7 @@ struct ForebruaryView: View {
 
             windowOverlay(cell: cell)
                 .frame(width: cell * CGFloat(windowColumns), height: cell * CGFloat(rows), alignment: .topLeading)
-                .offset(x: CGFloat(start - 1) * cell)
+                .offset(x: windowStart * cell)
         }
         .frame(width: cell * CGFloat(columns), height: cell * CGFloat(rows), alignment: .topLeading)
     }
@@ -235,6 +262,12 @@ struct ForebruaryView: View {
     private func numberColor(inWindow: Bool, weekend: Bool) -> Color {
         guard inWindow else { return Color.primary.opacity(0.10) }
         return weekend ? accent : Color.primary.opacity(0.92)
+    }
+
+    private func isWeekend(day: Int, firstWeekday: Int?) -> Bool {
+        guard let firstWeekday else { return false }
+        let weekday = ((firstWeekday - 1 + day - 1) % 7) + 1
+        return weekday == 1 || weekday == 7
     }
 
     /// Whether the given window column (0-based) is a Saturday or Sunday,
@@ -282,73 +315,141 @@ struct ForebruaryView: View {
 
     // MARK: - Dragging
 
-    private var dragGesture: some Gesture {
-        DragGesture(minimumDistance: 4, coordinateSpace: .global)
+    private func dragGesture(cell: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 2, coordinateSpace: .global)
             .onChanged { value in
-                if !isDragging {
+                guard cell > 0 else { return }
+
+                if dragStartLeft == nil {
+                    dragStartLeft = windowLeft
                     isDragging = true
                     NSCursor.closedHand.set()
                 }
-                // Track the pointer exactly; the preview snaps to real
-                // columns and is clamped to the fixed 13-column surface.
-                dragOffset = value.translation.width
-            }
-            .onEnded { value in
-                isDragging = false
-                let steps = monthSteps(for: value)
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.88)) {
-                    dragOffset = 0
-                    if steps != 0 {
-                        applyMonthDelta(steps)
-                    }
+
+                let start = dragStartLeft ?? windowLeft
+                let proposed = start + value.translation.width / cell
+                let clamped = min(7, max(1, proposed))
+
+                if clamped != windowLeft {
+                    windowLeft = clamped
+                    updateAnchorFromRecognition()
                 }
+            }
+            .onEnded { _ in
+                dragStartLeft = nil
+                isDragging = false
                 NSCursor.openHand.set()
+
+                // Calibrate on release: settle the window on the nearest
+                // column that represents a real month.
+                if let target = nearestValidColumn(to: windowLeft) {
+                    if windowLeft != CGFloat(target) {
+                        withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
+                            windowLeft = CGFloat(target)
+                        }
+                    }
+                    updateAnchor(for: target)
+                }
             }
     }
 
-    /// One month per ~80pt dragged, capped so a fast swipe cannot jump
-    /// across the whole year at once. Uses the real translation (not the
-    /// predicted momentum) so the direction always matches the gesture.
-    private func monthSteps(for value: DragGesture.Value) -> Int {
-        let steps = Int((-value.translation.width / 80).rounded())
-        return max(-6, min(6, steps))
-    }
-
-    // MARK: - Calendar math
+    // MARK: - Recognition
 
     private var calendar: Calendar {
         ForebruaryCalendar.calendar
     }
 
-    /// Column of the body grid (1...7) where the window starts, relative to
-    /// the configured first day of the week.
-    private var frameStartColumn: Int {
-        let firstDay = ForebruaryCalendar.startOfMonth(for: displayedMonth)
-        let weekday = calendar.component(.weekday, from: firstDay) // Sunday = 1
-        let firstWeekday = settings.weekStart.firstWeekday
-        let offset = (weekday - firstWeekday + 7) % 7
-        return 7 - offset
+    /// Nearest whole column if the card was left close enough to it.
+    private var alignedColumn: Int? {
+        let nearest = Int(windowLeft.rounded())
+        guard (1...7).contains(nearest),
+              abs(windowLeft - CGFloat(nearest)) <= 0.28
+        else { return nil }
+        return nearest
     }
 
-    /// Column of the preview window while dragging. It follows the pointer
-    /// 1:1 but snaps to the nearest date column and never leaves the grid.
-    private func previewStartColumn(cell: CGFloat, baseStart: Int) -> Int {
-        guard dragOffset != 0 else { return baseStart }
+    /// Best-effort month for the current window position, inside `year`.
+    private var recognizedMonth: Int? {
+        guard let column = alignedColumn else { return nil }
+        let candidates = (1...12).filter { startColumn(month: $0, year: year) == column }
+        guard !candidates.isEmpty else { return nil }
+        return candidates.min {
+            circularDistance($0, anchorMonth) < circularDistance($1, anchorMonth)
+        }
+    }
 
-        let leftRoom = CGFloat(baseStart - 1) * cell
-        let rightRoom = CGFloat(7 - baseStart) * cell
-        let clamped = min(rightRoom, max(-leftRoom, dragOffset))
-        let shift = Int((clamped / cell).rounded())
-        return min(7, max(1, baseStart + shift))
+    private var recognizedDate: Date? {
+        guard let month = recognizedMonth else { return nil }
+        return date(year: year, month: month)
+    }
+
+    private var recognizedMonthLength: Int? {
+        guard let date = recognizedDate else { return nil }
+        return calendar.range(of: .day, in: .month, for: date)?.count
+    }
+
+    private var monthTitle: String {
+        if let date = recognizedDate {
+            return date.formatted(.dateTime.month(.wide).year().locale(settings.locale))
+        }
+        return "\(yearLabel) · \(settings.t(.unknownMonth))"
+    }
+
+    private var yearLabel: String {
+        var components = DateComponents()
+        components.year = year
+        components.month = 1
+        components.day = 1
+        let date = calendar.date(from: components) ?? Date()
+        return date.formatted(.dateTime.year().locale(settings.locale))
+    }
+
+    private func updateAnchorFromRecognition() {
+        guard let column = alignedColumn else { return }
+        updateAnchor(for: column)
+    }
+
+    private func updateAnchor(for column: Int) {
+        let candidates = (1...12).filter { startColumn(month: $0, year: year) == column }
+        guard let best = candidates.min(by: {
+            circularDistance($0, anchorMonth) < circularDistance($1, anchorMonth)
+        }) else { return }
+        if best != anchorMonth {
+            anchorMonth = best
+        }
+    }
+
+    /// Nearest column (1...7) that actually represents at least one month in
+    /// the current year. Used to settle the card when the drag ends.
+    private func nearestValidColumn(to position: CGFloat) -> Int? {
+        let valid = (1...7).filter { column in
+            (1...12).contains { startColumn(month: $0, year: year) == column }
+        }
+        guard !valid.isEmpty else { return nil }
+        return valid.min {
+            abs(CGFloat($0) - position) < abs(CGFloat($1) - position)
+        }
+    }
+
+    private func circularDistance(_ lhs: Int, _ rhs: Int) -> Int {
+        let diff = abs(lhs - rhs)
+        return min(diff, 12 - diff)
+    }
+
+    // MARK: - Calendar math
+
+    private func canStepMonth(_ delta: Int) -> Bool {
+        delta < 0 ? anchorMonth > 1 : anchorMonth < 12
     }
 
     private var todayCell: (row: Int, column: Int)? {
-        guard calendar.isDate(displayedMonth, equalTo: now, toGranularity: .month) else {
-            return nil
-        }
+        guard let month = recognizedMonth,
+              year == calendar.component(.year, from: now),
+              month == calendar.component(.month, from: now),
+              let start = startColumn(month: month, year: year)
+        else { return nil }
 
         let day = calendar.component(.day, from: now)
-        let start = frameStartColumn
 
         for row in 0..<rows {
             let column = day + 6 - 7 * row
@@ -359,73 +460,72 @@ struct ForebruaryView: View {
         return nil
     }
 
-    private var monthTitle: String {
-        displayedMonth.formatted(.dateTime.month(.wide).year().locale(settings.locale))
+    private func startColumn(month: Int, year: Int) -> Int? {
+        guard let date = date(year: year, month: month) else { return nil }
+        let weekday = calendar.component(.weekday, from: date) // Sunday = 1
+        let firstWeekday = settings.weekStart.firstWeekday
+        let offset = (weekday - firstWeekday + 7) % 7
+        return 7 - offset
     }
 
-    private var displayedMonthNumber: Int {
-        calendar.component(.month, from: displayedMonth)
+    private func date(year: Int, month: Int) -> Date? {
+        var components = DateComponents()
+        components.year = year
+        components.month = month
+        components.day = 1
+        return calendar.date(from: components)
     }
 
-    private func canStepMonth(_ delta: Int) -> Bool {
-        delta < 0 ? displayedMonthNumber > 1 : displayedMonthNumber < 12
+    // MARK: - Navigation
+
+    private func calibrateWindowToAnchor(animated: Bool) {
+        guard let column = startColumn(month: anchorMonth, year: year) else { return }
+        let target = CGFloat(column)
+        if animated {
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.86)) {
+                windowLeft = target
+            }
+        } else {
+            windowLeft = target
+        }
     }
 
     private func stepMonth(_ delta: Int) {
-        withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) {
-            applyMonthDelta(delta)
-        }
-    }
-
-    /// Changes the month but never leaves the displayed year. At the
-    /// boundaries the move is clamped to January/December.
-    private func applyMonthDelta(_ delta: Int) {
-        let resolvedMonth = min(12, max(1, displayedMonthNumber + delta))
-        guard resolvedMonth != displayedMonthNumber else { return }
-
-        var components = calendar.dateComponents([.year], from: displayedMonth)
-        components.month = resolvedMonth
-        components.day = 1
-        guard let target = calendar.date(from: components) else { return }
-
-        isFollowingToday = false
-        displayedMonth = target
+        let target = min(12, max(1, anchorMonth + delta))
+        guard target != anchorMonth else { return }
+        anchorMonth = target
+        calibrateWindowToAnchor(animated: true)
     }
 
     private func stepYear(_ delta: Int) {
-        guard let target = calendar.date(byAdding: .year, value: delta, to: displayedMonth) else { return }
-        isFollowingToday = false
-        withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) {
-            displayedMonth = ForebruaryCalendar.startOfMonth(for: target)
-        }
+        year += delta
+        calibrateWindowToAnchor(animated: true)
     }
 
     private func jump(toMonth month: Int) {
-        var components = calendar.dateComponents([.year], from: displayedMonth)
-        components.month = month
-        components.day = 1
-        guard let target = calendar.date(from: components) else { return }
-        isFollowingToday = false
-        withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) {
-            displayedMonth = target
-        }
-    }
-
-    private func monthName(_ month: Int) -> String {
-        var components = DateComponents()
-        components.year = calendar.component(.year, from: displayedMonth)
-        components.month = month
-        components.day = 1
-        let date = calendar.date(from: components) ?? displayedMonth
-        return date.formatted(.dateTime.month(.wide).locale(settings.locale))
+        anchorMonth = month
+        calibrateWindowToAnchor(animated: true)
     }
 
     private func goToToday() {
-        isFollowingToday = true
         now = Date()
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
-            displayedMonth = ForebruaryCalendar.startOfMonth(for: now)
-        }
+        year = calendar.component(.year, from: now)
+        anchorMonth = calendar.component(.month, from: now)
+        calibrateWindowToAnchor(animated: true)
+    }
+
+    private func monthName(_ month: Int) -> String {
+        guard let date = date(year: year, month: month) else { return "\(month)" }
+        return date.formatted(.dateTime.month(.wide).locale(settings.locale))
+    }
+
+    private static func initialWindowLeft() -> CGFloat {
+        let calendar = ForebruaryCalendar.calendar
+        let now = Date()
+        let first = calendar.date(from: calendar.dateComponents([.year, .month], from: now)) ?? now
+        let weekday = calendar.component(.weekday, from: first) // Sunday = 1
+        let offset = (weekday - WeekStart.sunday.firstWeekday + 7) % 7
+        return CGFloat(7 - offset)
     }
 }
 
