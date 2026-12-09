@@ -152,12 +152,16 @@ struct ForebruaryView: View {
     private var calendarCard: some View {
         GeometryReader { geo in
             let marginRatio: CGFloat = 0.55
+            // Keep room above the grid for the shared-month chips so they
+            // never overlap the highlighted window.
+            let topReserve: CGFloat = 54
             let cell = min(
                 geo.size.width / (CGFloat(columns) + marginRatio * 2),
-                geo.size.height / (CGFloat(rows) + marginRatio * 2)
+                max(1, (geo.size.height - topReserve) / (CGFloat(rows) + marginRatio))
             )
+            let gridCenterY = topReserve + cell * CGFloat(rows) / 2
 
-            ZStack {
+            ZStack(alignment: .top) {
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
                     .fill(
                         LinearGradient(
@@ -183,7 +187,7 @@ struct ForebruaryView: View {
 
                 surface(cell: cell)
                     .frame(width: cell * CGFloat(columns), height: cell * CGFloat(rows))
-                    .position(x: geo.size.width / 2, y: geo.size.height / 2)
+                    .position(x: geo.size.width / 2, y: gridCenterY)
                     .contentShape(Rectangle())
                     .onHover { inside in
                         if inside {
@@ -196,8 +200,6 @@ struct ForebruaryView: View {
 
                 cardMonthLabel
                     .padding(.top, 12)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .allowsHitTesting(false)
             }
         }
         .aspectRatio(
@@ -207,19 +209,58 @@ struct ForebruaryView: View {
     }
 
     private var cardMonthLabel: some View {
-        Text(monthTitle)
-            .font(.system(size: 12, weight: .semibold))
-            .foregroundColor(.primary)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background(.ultraThinMaterial, in: Capsule())
-            .overlay(
-                Capsule()
-                    .strokeBorder(Color.primary.opacity(0.12), lineWidth: 1)
-            )
-            .opacity(isDragging || recognizedMonth == nil ? 1 : 0)
-            .animation(.easeInOut(duration: 0.15), value: isDragging)
-            .animation(.easeInOut(duration: 0.15), value: recognizedMonth)
+        let months = sharedMonths
+        let canCycle = months.count > 1
+
+        return Group {
+            if canCycle {
+                HStack(spacing: 2) {
+                    ForEach(months, id: \.self) { month in
+                        sharedMonthButton(month)
+                    }
+                }
+                .padding(.horizontal, 6)
+                .padding(.vertical, 4)
+            } else {
+                Text(monthTitle)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(.primary)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 5)
+            }
+        }
+        .background(.ultraThinMaterial, in: Capsule())
+        .overlay(
+            Capsule()
+                .strokeBorder(Color.primary.opacity(0.12), lineWidth: 1)
+        )
+        .opacity(isDragging || recognizedMonth == nil || canCycle ? 1 : 0)
+        .allowsHitTesting(!isDragging && canCycle)
+        .animation(.easeInOut(duration: 0.15), value: isDragging)
+        .animation(.easeInOut(duration: 0.15), value: recognizedMonth)
+    }
+
+    /// One clickable month in the group of months that share this window
+    /// position. All of them are shown at once.
+    private func sharedMonthButton(_ month: Int) -> some View {
+        let isActive = month == recognizedMonth
+        return Button {
+            selectSharedMonth(month)
+        } label: {
+            Text(shortMonthName(month))
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundColor(isActive ? .primary : .primary.opacity(0.45))
+                .padding(.horizontal, 9)
+                .frame(height: 22)
+                .background(
+                    isActive ? Color.primary.opacity(0.12) : Color.clear,
+                    in: Capsule()
+                )
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(monthName(month))
+        .help(monthName(month))
     }
 
     private func surface(cell: CGFloat) -> some View {
@@ -425,6 +466,26 @@ struct ForebruaryView: View {
         if best != anchorMonth {
             anchorMonth = best
         }
+    }
+
+    /// All months in the current year that share the window's current
+    /// position. Several months can look identical on the Forebruary surface.
+    private var sharedMonths: [Int] {
+        guard let column = alignedColumn else { return [] }
+        return (1...12).filter { startColumn(month: $0, year: year) == column }
+    }
+
+    /// Pick one of the months that share the same window position. The window
+    /// stays where it is.
+    private func selectSharedMonth(_ month: Int) {
+        withAnimation(.easeInOut(duration: 0.15)) {
+            anchorMonth = month
+        }
+    }
+
+    private func shortMonthName(_ month: Int) -> String {
+        guard let date = date(year: year, month: month) else { return "\(month)" }
+        return date.formatted(.dateTime.month(.abbreviated).locale(settings.locale))
     }
 
     /// Nearest column (1...7) that actually represents at least one month in

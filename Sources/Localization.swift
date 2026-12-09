@@ -183,7 +183,7 @@ enum L10n {
         .weekStartMonday: "Monday",
 
         .forebruarySubtitle: "Every month is already here — drag to find it",
-        .dragHint: "Drag the window to align a month · Inspired by Ilya Birman's Forebruary",
+        .dragHint: "Drag the window onto a month · Click the months on the card to switch shared positions · Inspired by Ilya Birman's Forebruary",
         .previousMonth: "Previous month",
         .nextMonth: "Next month",
         .previousYear: "Previous year",
@@ -234,7 +234,7 @@ enum L10n {
         .weekStartMonday: "周一",
 
         .forebruarySubtitle: "每个月份都已在这里 —— 拖动去寻找它",
-        .dragHint: "拖动窗口对准月份 · 灵感来自 Ilya Birman 的 Forebruary",
+        .dragHint: "拖动窗口对准月份 · 点击卡片上的月份可切换共享位置 · 灵感来自 Ilya Birman 的 Forebruary",
         .previousMonth: "上个月",
         .nextMonth: "下个月",
         .previousYear: "上一年",
