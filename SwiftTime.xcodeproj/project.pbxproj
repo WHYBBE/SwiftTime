@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		1B12F351D16F378BC5B7D27E /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 256297B9F6FC054DC238B225 /* AppSettings.swift */; };
+		363B4D9639CE23094E8BB3CB /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CECAB495465D2A4B8417BD4 /* Localization.swift */; };
 		435AAFFDEEC3740C8D860007 /* ProgressBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B83EE3AE822E6BE1DFBD239A /* ProgressBarView.swift */; };
 		6675B1704A58CD81061545D4 /* LiquidGlass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B8BD3E7670DB3ED78A28C76 /* LiquidGlass.swift */; };
 		6D838661723012FF2B02D990 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 773468203E4E39469BB3E0A4 /* SettingsView.swift */; };
@@ -23,6 +24,7 @@
 		039DFC75BEA71A9FF8246D8A /* TimeData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeData.swift; sourceTree = "<group>"; };
 		178D1B613453A3839BEFE12E /* SwiftTimeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftTimeApp.swift; sourceTree = "<group>"; };
 		256297B9F6FC054DC238B225 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		3CECAB495465D2A4B8417BD4 /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
 		4B8BD3E7670DB3ED78A28C76 /* LiquidGlass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlass.swift; sourceTree = "<group>"; };
 		6842C53AE7FF1CEFAA6A884D /* ForebruaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForebruaryView.swift; sourceTree = "<group>"; };
 		6FFF592C4B2804F95560F78B /* SwiftTime.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwiftTime.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -59,6 +61,7 @@
 				97C1BC19A3B107BC329B17A6 /* LifeWeeksGridView.swift */,
 				A56A5C7B73D1103091824326 /* LifeYearsGridView.swift */,
 				4B8BD3E7670DB3ED78A28C76 /* LiquidGlass.swift */,
+				3CECAB495465D2A4B8417BD4 /* Localization.swift */,
 				B83EE3AE822E6BE1DFBD239A /* ProgressBarView.swift */,
 				773468203E4E39469BB3E0A4 /* SettingsView.swift */,
 				178D1B613453A3839BEFE12E /* SwiftTimeApp.swift */,
@@ -132,6 +135,7 @@
 				F56B631651A2A4F738524910 /* LifeWeeksGridView.swift in Sources */,
 				F298DCB0B87C5FDBBF24BC58 /* LifeYearsGridView.swift in Sources */,
 				6675B1704A58CD81061545D4 /* LiquidGlass.swift in Sources */,
+				363B4D9639CE23094E8BB3CB /* Localization.swift in Sources */,
 				435AAFFDEEC3740C8D860007 /* ProgressBarView.swift in Sources */,
 				6D838661723012FF2B02D990 /* SettingsView.swift in Sources */,
 				F555D293401025AD80C385F3 /* SwiftTimeApp.swift in Sources */,

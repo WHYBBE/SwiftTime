@@ -3,6 +3,7 @@ import Combine
 
 struct ContentView: View {
     @EnvironmentObject private var settings: AppSettings
+    @Environment(\.colorScheme) private var colorScheme
     @State private var currentTime = Date()
     @State private var showSettings = false
     @State private var selectedTab = 0
@@ -15,34 +16,34 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.95)
-                .ignoresSafeArea()
+            background
 
             TabView(selection: $selectedTab) {
                 overviewTab
                     .tabItem {
-                        Label("Overview", systemImage: "chart.bar.fill")
+                        Label(settings.t(.overview), systemImage: "chart.bar.fill")
                     }
                     .tag(0)
 
                 lifeYearsTab
                     .tabItem {
-                        Label("Life in Years", systemImage: "calendar")
+                        Label(settings.t(.lifeInYears), systemImage: "calendar")
                     }
                     .tag(1)
 
                 lifeWeeksTab
                     .tabItem {
-                        Label("Life in Weeks", systemImage: "square.grid.3x3.fill")
+                        Label(settings.t(.lifeInWeeks), systemImage: "square.grid.3x3.fill")
                     }
                     .tag(2)
 
                 ForebruaryView()
                     .tabItem {
-                        Label("Forebruary", systemImage: "calendar.badge.clock")
+                        Label(settings.t(.forebruary), systemImage: "calendar.badge.clock")
                     }
                     .tag(3)
             }
+            .id(settings.language)
         }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -52,7 +53,7 @@ struct ContentView: View {
                         .frame(width: 30, height: 30)
                         .contentShape(Circle())
                 }
-                .help("设置")
+                .help(settings.t(.settingsHelp))
             }
         }
         .sheet(isPresented: $showSettings) {
@@ -61,6 +62,17 @@ struct ContentView: View {
         .onReceive(timer) { _ in
             currentTime = Date()
         }
+    }
+
+    private var background: some View {
+        LinearGradient(
+            colors: colorScheme == .dark
+                ? [Color(red: 0.06, green: 0.06, blue: 0.08), Color.black]
+                : [Color(red: 0.97, green: 0.97, blue: 0.99), Color(red: 0.90, green: 0.91, blue: 0.95)],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+        .ignoresSafeArea()
     }
 
     private var overviewTab: some View {
@@ -106,9 +118,9 @@ struct ContentView: View {
                     )
                 )
 
-            Text("Time is the most valuable thing you can spend")
+            Text(settings.t(.tagline))
                 .font(.system(size: 14))
-                .foregroundColor(.white.opacity(0.6))
+                .foregroundColor(.primary.opacity(0.6))
                 .italic()
         }
         .padding(.bottom, 20)
@@ -117,31 +129,31 @@ struct ContentView: View {
     private var progressSection: some View {
         VStack(spacing: 24) {
             ProgressBarView(
-                title: "Today",
+                title: settings.t(.today),
                 progress: timeData.dayProgress,
                 color: .cyan
             )
 
             ProgressBarView(
-                title: "This Week",
+                title: settings.t(.thisWeek),
                 progress: timeData.weekProgress,
                 color: .green
             )
 
             ProgressBarView(
-                title: "This Month",
+                title: settings.t(.thisMonth),
                 progress: timeData.monthProgress,
                 color: .yellow
             )
 
             ProgressBarView(
-                title: "This Year",
+                title: settings.t(.thisYear),
                 progress: timeData.yearProgress,
                 color: .orange
             )
 
             ProgressBarView(
-                title: "Life (\(String(format: "%.1f", timeData.age)) / \(settings.expectedLifespan) years)",
+                title: settings.t(.lifeProgress, timeData.age, settings.expectedLifespan),
                 progress: timeData.lifeProgress,
                 color: .pink
             )
@@ -150,9 +162,9 @@ struct ContentView: View {
 
     private var statsSection: some View {
         VStack(spacing: 16) {
-            Text("Statistics")
+            Text(settings.t(.statistics))
                 .font(.system(size: 18, weight: .semibold))
-                .foregroundColor(.white)
+                .foregroundColor(.primary)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             LazyVGrid(columns: [
@@ -160,25 +172,25 @@ struct ContentView: View {
                 GridItem(.flexible())
             ], spacing: 16) {
                 StatCard(
-                    title: "Weeks Lived",
+                    title: settings.t(.weeksLived),
                     value: "\(timeData.weeksLived)",
                     color: .purple
                 )
 
                 StatCard(
-                    title: "Weeks Remaining",
+                    title: settings.t(.weeksRemaining),
                     value: "\(timeData.remainingWeeks)",
                     color: .blue
                 )
 
                 StatCard(
-                    title: "Days Lived",
+                    title: settings.t(.daysLived),
                     value: "\(Int(timeData.age * 365.25))",
                     color: .green
                 )
 
                 StatCard(
-                    title: "Days Remaining",
+                    title: settings.t(.daysRemaining),
                     value: "\(Int(Double(settings.expectedLifespan) * 365.25 - timeData.age * 365.25))",
                     color: .orange
                 )
@@ -200,11 +212,11 @@ struct StatCard: View {
 
             Text(title)
                 .font(.system(size: 12))
-                .foregroundColor(.white.opacity(0.6))
+                .foregroundColor(.primary.opacity(0.6))
         }
         .frame(maxWidth: .infinity)
         .padding()
-        .background(Color.white.opacity(0.05))
+        .background(Color.primary.opacity(0.05))
         .cornerRadius(12)
     }
 }

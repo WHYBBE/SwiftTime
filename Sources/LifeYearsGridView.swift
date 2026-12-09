@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct LifeYearsGridView: View {
+    @EnvironmentObject private var settings: AppSettings
+
     let totalYears: Int
     let yearsLived: Int
 
@@ -11,13 +13,13 @@ struct LifeYearsGridView: View {
 
     var body: some View {
         VStack(alignment: .center, spacing: 20) {
-            Text("Life in Years")
+            Text(settings.t(.lifeInYears))
                 .font(.system(size: 22, weight: .semibold))
-                .foregroundColor(.white)
+                .foregroundColor(.primary)
 
-            Text("Each square represents one year of your life")
+            Text(settings.t(.lifeYearsSubtitle))
                 .font(.system(size: 13))
-                .foregroundColor(.white.opacity(0.6))
+                .foregroundColor(.primary.opacity(0.6))
 
             LazyVGrid(columns: Array(repeating: GridItem(.fixed(24), spacing: 6), count: columns), spacing: 6) {
                 ForEach(0..<totalYears, id: \.self) { index in
@@ -33,18 +35,18 @@ struct LifeYearsGridView: View {
                     RoundedRectangle(cornerRadius: 3)
                         .fill(Color.purple)
                         .frame(width: 20, height: 20)
-                    Text("Lived: \(yearsLived) years")
+                    Text(settings.t(.livedYears, yearsLived))
                         .font(.system(size: 13))
-                        .foregroundColor(.white.opacity(0.8))
+                        .foregroundColor(.primary.opacity(0.8))
                 }
 
                 HStack(spacing: 10) {
                     RoundedRectangle(cornerRadius: 3)
                         .fill(Color.gray.opacity(0.2))
                         .frame(width: 20, height: 20)
-                    Text("Remaining: \(totalYears - yearsLived) years")
+                    Text(settings.t(.remainingYears, totalYears - yearsLived))
                         .font(.system(size: 13))
-                        .foregroundColor(.white.opacity(0.8))
+                        .foregroundColor(.primary.opacity(0.8))
                 }
             }
         }

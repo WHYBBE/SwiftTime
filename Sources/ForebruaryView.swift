@@ -10,6 +10,8 @@ import AppKit
 /// the selected month is highlighted with a glass outline and the surrounding
 /// dates fade into the background.
 struct ForebruaryView: View {
+    @EnvironmentObject private var settings: AppSettings
+
     @State private var displayedMonth: Date = ForebruaryCalendar.startOfMonth(for: Date())
     @State private var now = Date()
     @State private var isFollowingToday = true
@@ -33,10 +35,10 @@ struct ForebruaryView: View {
 
                 HStack(spacing: 8) {
                     Image(systemName: "hand.draw")
-                    Text("Drag left or right to change month · Inspired by Ilya Birman's Forebruary")
+                    Text(settings.t(.dragHint))
                 }
                 .font(.system(size: 11))
-                .foregroundColor(.white.opacity(0.35))
+                .foregroundColor(.primary.opacity(0.35))
             }
             .padding(40)
             .frame(maxWidth: .infinity)
@@ -58,42 +60,42 @@ struct ForebruaryView: View {
     private var header: some View {
         HStack(alignment: .center, spacing: 24) {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Forebruary")
+                Text(settings.t(.forebruary))
                     .font(.system(size: 22, weight: .semibold))
-                    .foregroundColor(.white)
+                    .foregroundColor(.primary)
 
-                Text("Every month is already here — drag to find it")
+                Text(settings.t(.forebruarySubtitle))
                     .font(.system(size: 13))
-                    .foregroundColor(.white.opacity(0.55))
+                    .foregroundColor(.primary.opacity(0.55))
             }
 
             Spacer(minLength: 20)
 
             HStack(spacing: 10) {
-                navButton("chevron.left", label: "Previous month") { stepMonth(-1) }
+                navButton("chevron.left", label: settings.t(.previousMonth)) { stepMonth(-1) }
 
                 Text(monthTitle)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundColor(.white)
+                    .foregroundColor(.primary)
                     .frame(width: 170)
 
-                navButton("chevron.right", label: "Next month") { stepMonth(1) }
+                navButton("chevron.right", label: settings.t(.nextMonth)) { stepMonth(1) }
 
                 Button(action: goToToday) {
-                    Text("Today")
+                    Text(settings.t(.today))
                         .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(.white.opacity(0.9))
+                        .foregroundColor(.primary.opacity(0.9))
                         .padding(.horizontal, 12)
                         .frame(height: 30)
-                        .background(Color.white.opacity(0.08), in: Capsule())
+                        .background(Color.primary.opacity(0.08), in: Capsule())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Go to today")
+                .accessibilityLabel(settings.t(.goToToday))
             }
 
             Spacer(minLength: 20)
 
-            LiveClock()
+            LiveClock(locale: settings.locale)
         }
     }
 
@@ -101,9 +103,9 @@ struct ForebruaryView: View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundColor(.white.opacity(0.85))
+                .foregroundColor(.primary.opacity(0.85))
                 .frame(width: 30, height: 30)
-                .background(Color.white.opacity(0.08), in: Circle())
+                .background(Color.primary.opacity(0.08), in: Circle())
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -125,8 +127,8 @@ struct ForebruaryView: View {
                     .fill(
                         LinearGradient(
                             colors: [
-                                Color.white.opacity(0.065),
-                                Color.white.opacity(0.02)
+                                Color.primary.opacity(0.065),
+                                Color.primary.opacity(0.02)
                             ],
                             startPoint: .top,
                             endPoint: .bottom
@@ -136,7 +138,7 @@ struct ForebruaryView: View {
                         RoundedRectangle(cornerRadius: 24, style: .continuous)
                             .strokeBorder(
                                 LinearGradient(
-                                    colors: [Color.white.opacity(0.14), Color.white.opacity(0.03)],
+                                    colors: [Color.primary.opacity(0.14), Color.primary.opacity(0.03)],
                                     startPoint: .topLeading,
                                     endPoint: .bottomTrailing
                                 ),
@@ -208,8 +210,8 @@ struct ForebruaryView: View {
     }
 
     private func numberColor(inWindow: Bool, weekend: Bool) -> Color {
-        guard inWindow else { return Color.white.opacity(0.10) }
-        return weekend ? accent : Color.white.opacity(0.92)
+        guard inWindow else { return Color.primary.opacity(0.10) }
+        return weekend ? accent : Color.primary.opacity(0.92)
     }
 
     /// The highlighted month: a glass outline with a soft red wash over the
@@ -232,12 +234,12 @@ struct ForebruaryView: View {
                 .offset(x: cell * 5)
 
             RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .fill(Color.white.opacity(0.03))
+                .fill(Color.primary.opacity(0.03))
 
             RoundedRectangle(cornerRadius: radius, style: .continuous)
                 .strokeBorder(
                     LinearGradient(
-                        colors: [Color.white.opacity(0.55), Color.white.opacity(0.10)],
+                        colors: [Color.primary.opacity(0.55), Color.primary.opacity(0.10)],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     ),
@@ -246,7 +248,7 @@ struct ForebruaryView: View {
         }
         .frame(width: windowWidth, height: windowHeight)
         .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
-        .shadow(color: .white.opacity(0.06), radius: cell * 0.35)
+        .shadow(color: .primary.opacity(0.06), radius: cell * 0.35)
     }
 
     // MARK: - Dragging
@@ -305,7 +307,7 @@ struct ForebruaryView: View {
     }
 
     private var monthTitle: String {
-        displayedMonth.formatted(.dateTime.month(.wide).year())
+        displayedMonth.formatted(.dateTime.month(.wide).year().locale(settings.locale))
     }
 
     private func stepMonth(_ delta: Int) {
@@ -327,21 +329,31 @@ struct ForebruaryView: View {
 // MARK: - Live clock
 
 private struct LiveClock: View {
+    let locale: Locale
+
     @State private var now = Date()
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 2) {
-            Text(now, format: .dateTime.hour().minute().second())
+            Text(formattedTime)
                 .font(.system(size: 26, weight: .medium, design: .rounded))
                 .monospacedDigit()
-                .foregroundColor(.white)
+                .foregroundColor(.primary)
 
-            Text(now, format: .dateTime.weekday(.wide).month(.wide).day())
+            Text(formattedDate)
                 .font(.system(size: 11))
-                .foregroundColor(.white.opacity(0.5))
+                .foregroundColor(.primary.opacity(0.5))
         }
         .onReceive(timer) { now = $0 }
+    }
+
+    private var formattedTime: String {
+        now.formatted(.dateTime.hour().minute().second().locale(locale))
+    }
+
+    private var formattedDate: String {
+        now.formatted(.dateTime.weekday(.wide).month(.wide).day().locale(locale))
     }
 }
 

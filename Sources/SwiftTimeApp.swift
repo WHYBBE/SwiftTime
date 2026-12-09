@@ -10,6 +10,7 @@ struct SwiftTimeApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(settings)
+                .preferredColorScheme(settings.theme.colorScheme)
         }
         .windowStyle(.hiddenTitleBar)
         .commands {
@@ -20,6 +21,7 @@ struct SwiftTimeApp: App {
         Settings {
             SettingsView(showsDoneButton: false)
                 .environmentObject(settings)
+                .preferredColorScheme(settings.theme.colorScheme)
         }
     }
 }

@@ -21,11 +21,25 @@ final class AppSettings: ObservableObject {
         }
     }
 
+    @Published var language: AppLanguage {
+        didSet {
+            defaults.set(language.rawValue, forKey: Keys.language)
+        }
+    }
+
+    @Published var theme: AppTheme {
+        didSet {
+            defaults.set(theme.rawValue, forKey: Keys.theme)
+        }
+    }
+
     private let defaults: UserDefaults
 
     private enum Keys {
         static let birthDate = "swifttime.birthDate"
         static let expectedLifespan = "swifttime.expectedLifespan"
+        static let language = "swifttime.language"
+        static let theme = "swifttime.theme"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -41,9 +55,29 @@ final class AppSettings: ObservableObject {
 
         let savedLifespan = defaults.object(forKey: Keys.expectedLifespan) as? Int ?? 80
         expectedLifespan = min(max(savedLifespan, 1), 120)
+
+        language = AppLanguage(rawValue: defaults.string(forKey: Keys.language) ?? "") ?? .system
+        theme = AppTheme(rawValue: defaults.string(forKey: Keys.theme) ?? "") ?? .system
     }
 
     var timeData: TimeData {
         TimeData(birthDate: birthDate, expectedLifespan: expectedLifespan)
+    }
+
+    /// Locale matching the selected language, used for dates and numbers.
+    var locale: Locale {
+        language.locale
+    }
+
+    /// Localized string for the key in the currently selected language.
+    func t(_ key: LocalizedKey) -> String {
+        L10n.string(key, for: language)
+    }
+
+    /// Localized, formatted string with positional arguments.
+    func t(_ key: LocalizedKey, _ arguments: CVarArg...) -> String {
+        let template = L10n.string(key, for: language)
+        guard !arguments.isEmpty else { return template }
+        return String(format: template, locale: language.locale, arguments: arguments)
     }
 }

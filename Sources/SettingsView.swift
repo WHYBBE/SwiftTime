@@ -10,18 +10,19 @@ struct SettingsView: View {
     var body: some View {
         VStack(spacing: 20) {
             VStack(spacing: 6) {
-                Text("Settings")
+                Text(settings.t(.settings))
                     .font(.system(size: 28, weight: .bold))
-                Text("设置会保存在本机，并立即应用到主窗口与菜单栏面板。")
+                Text(settings.t(.settingsNote))
                     .font(.callout)
                     .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
             }
             .padding(.top, 8)
 
             GlassCard(cornerRadius: 18) {
                 VStack(spacing: 18) {
                     DatePicker(
-                        "Birth Date",
+                        settings.t(.birthDate),
                         selection: $settings.birthDate,
                         displayedComponents: .date
                     )
@@ -31,9 +32,9 @@ struct SettingsView: View {
 
                     Stepper(value: $settings.expectedLifespan, in: 1...120) {
                         HStack {
-                            Text("Expected Lifespan")
+                            Text(settings.t(.expectedLifespan))
                             Spacer()
-                            Text("\(settings.expectedLifespan) years")
+                            Text(settings.t(.yearsValue, settings.expectedLifespan))
                                 .monospacedDigit()
                                 .foregroundStyle(.secondary)
                         }
@@ -41,8 +42,46 @@ struct SettingsView: View {
                 }
             }
 
+            GlassCard(cornerRadius: 18) {
+                VStack(spacing: 16) {
+                    HStack {
+                        Text(settings.t(.language))
+                        Spacer()
+                        Picker("", selection: $settings.language) {
+                            Text(settings.t(.languageSystem))
+                                .tag(AppLanguage.system)
+                            Text("中文")
+                                .tag(AppLanguage.chinese)
+                            Text("English")
+                                .tag(AppLanguage.english)
+                        }
+                        .labelsHidden()
+                        .pickerStyle(.menu)
+                        .frame(width: 150)
+                    }
+
+                    Divider()
+
+                    HStack {
+                        Text(settings.t(.theme))
+                        Spacer()
+                        Picker("", selection: $settings.theme) {
+                            Text(settings.t(.themeSystem))
+                                .tag(AppTheme.system)
+                            Text(settings.t(.themeLight))
+                                .tag(AppTheme.light)
+                            Text(settings.t(.themeDark))
+                                .tag(AppTheme.dark)
+                        }
+                        .labelsHidden()
+                        .pickerStyle(.segmented)
+                        .frame(width: 220)
+                    }
+                }
+            }
+
             if showsDoneButton {
-                Button("Done") {
+                Button(settings.t(.done)) {
                     dismiss()
                 }
                 .glassButton(prominent: true)
@@ -50,6 +89,7 @@ struct SettingsView: View {
             }
         }
         .padding(24)
-        .frame(width: 420)
+        .frame(width: 440)
+        .environment(\.locale, settings.locale)
     }
 }
