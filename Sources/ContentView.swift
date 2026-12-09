@@ -36,6 +36,12 @@ struct ContentView: View {
                         Label("Life in Weeks", systemImage: "square.grid.3x3.fill")
                     }
                     .tag(2)
+
+                ForebruaryView()
+                    .tabItem {
+                        Label("Forebruary", systemImage: "calendar.badge.clock")
+                    }
+                    .tag(3)
             }
         }
         .toolbar {

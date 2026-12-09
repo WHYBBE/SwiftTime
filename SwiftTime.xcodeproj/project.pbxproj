@@ -13,6 +13,7 @@
 		6D838661723012FF2B02D990 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 773468203E4E39469BB3E0A4 /* SettingsView.swift */; };
 		A87B3B20441CF97CFE98F540 /* TimeData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 039DFC75BEA71A9FF8246D8A /* TimeData.swift */; };
 		B09CBEF455941ABCAF8BD18D /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77C6E968C8A22D16A6FE03EC /* ContentView.swift */; };
+		C7AB556D34BA099B09909777 /* ForebruaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6842C53AE7FF1CEFAA6A884D /* ForebruaryView.swift */; };
 		F298DCB0B87C5FDBBF24BC58 /* LifeYearsGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A56A5C7B73D1103091824326 /* LifeYearsGridView.swift */; };
 		F555D293401025AD80C385F3 /* SwiftTimeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 178D1B613453A3839BEFE12E /* SwiftTimeApp.swift */; };
 		F56B631651A2A4F738524910 /* LifeWeeksGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97C1BC19A3B107BC329B17A6 /* LifeWeeksGridView.swift */; };
@@ -23,6 +24,7 @@
 		178D1B613453A3839BEFE12E /* SwiftTimeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftTimeApp.swift; sourceTree = "<group>"; };
 		256297B9F6FC054DC238B225 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		4B8BD3E7670DB3ED78A28C76 /* LiquidGlass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlass.swift; sourceTree = "<group>"; };
+		6842C53AE7FF1CEFAA6A884D /* ForebruaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForebruaryView.swift; sourceTree = "<group>"; };
 		6FFF592C4B2804F95560F78B /* SwiftTime.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwiftTime.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		773468203E4E39469BB3E0A4 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		77C6E968C8A22D16A6FE03EC /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -53,6 +55,7 @@
 			children = (
 				256297B9F6FC054DC238B225 /* AppSettings.swift */,
 				77C6E968C8A22D16A6FE03EC /* ContentView.swift */,
+				6842C53AE7FF1CEFAA6A884D /* ForebruaryView.swift */,
 				97C1BC19A3B107BC329B17A6 /* LifeWeeksGridView.swift */,
 				A56A5C7B73D1103091824326 /* LifeYearsGridView.swift */,
 				4B8BD3E7670DB3ED78A28C76 /* LiquidGlass.swift */,
@@ -125,6 +128,7 @@
 			files = (
 				1B12F351D16F378BC5B7D27E /* AppSettings.swift in Sources */,
 				B09CBEF455941ABCAF8BD18D /* ContentView.swift in Sources */,
+				C7AB556D34BA099B09909777 /* ForebruaryView.swift in Sources */,
 				F56B631651A2A4F738524910 /* LifeWeeksGridView.swift in Sources */,
 				F298DCB0B87C5FDBBF24BC58 /* LifeYearsGridView.swift in Sources */,
 				6675B1704A58CD81061545D4 /* LiquidGlass.swift in Sources */,
