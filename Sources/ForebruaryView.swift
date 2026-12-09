@@ -100,6 +100,7 @@ struct ForebruaryView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(settings.t(.goToToday))
             }
+            .fixedSize(horizontal: true, vertical: false)
 
             Spacer(minLength: 20)
 
@@ -108,21 +109,28 @@ struct ForebruaryView: View {
     }
 
     private var monthTitleView: some View {
-        Menu {
-            ForEach(1...12, id: \.self) { month in
-                Button(monthName(month)) { jump(toMonth: month) }
+        // The title sits on a fixed-size, transparent slot. Its width never
+        // depends on the text, so the four arrow buttons cannot shift while
+        // the month changes (including live updates during a drag).
+        Color.clear
+            .frame(width: 140, height: 30)
+            .overlay {
+                Menu {
+                    ForEach(1...12, id: \.self) { month in
+                        Button(monthName(month)) { jump(toMonth: month) }
+                    }
+                } label: {
+                    Text(monthTitle)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundColor(recognizedMonth == nil ? .secondary : .primary)
+                        .lineLimit(1)
+                        .contentShape(Rectangle())
+                }
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .fixedSize()
             }
-        } label: {
-            Text(monthTitle)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundColor(recognizedMonth == nil ? .secondary : .primary)
-                .frame(width: 170)
-                .contentShape(Rectangle())
-        }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .accessibilityLabel(monthTitle)
+            .accessibilityLabel(monthTitle)
     }
 
     private func navButton(_ systemName: String, label: String, action: @escaping () -> Void) -> some View {
@@ -392,7 +400,7 @@ struct ForebruaryView: View {
         if let date = recognizedDate {
             return date.formatted(.dateTime.month(.wide).year().locale(settings.locale))
         }
-        return "\(yearLabel) · \(settings.t(.unknownMonth))"
+        return "\(yearLabel) · -"
     }
 
     private var yearLabel: String {

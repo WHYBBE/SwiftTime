@@ -127,7 +127,6 @@ enum LocalizedKey: String {
     case previousYear
     case nextYear
     case goToToday
-    case unknownMonth
 
     // Calendar settings
     case weekStart
@@ -190,7 +189,6 @@ enum L10n {
         .previousYear: "Previous year",
         .nextYear: "Next year",
         .goToToday: "Go to today",
-        .unknownMonth: "Unknown",
     ]
 
     private static let chinese: [LocalizedKey: String] = [
@@ -242,6 +240,5 @@ enum L10n {
         .previousYear: "上一年",
         .nextYear: "下一年",
         .goToToday: "回到今天",
-        .unknownMonth: "未知",
     ]
 }
