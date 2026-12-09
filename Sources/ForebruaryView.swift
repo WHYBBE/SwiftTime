@@ -173,19 +173,16 @@ struct ForebruaryView: View {
                 surface(cell: cell)
                     .frame(width: cell * CGFloat(columns), height: cell * CGFloat(rows))
                     .position(x: geo.size.width / 2, y: geo.size.height / 2)
+                    .contentShape(Rectangle())
+                    .onHover { inside in
+                        if inside {
+                            NSCursor.openHand.set()
+                        } else {
+                            NSCursor.arrow.set()
+                        }
+                    }
+                    .highPriorityGesture(dragGesture)
             }
-            .contentShape(Rectangle())
-            .onHover { inside in
-                if inside {
-                    NSCursor.openHand.set()
-                } else {
-                    NSCursor.arrow.set()
-                }
-            }
-            .highPriorityGesture(dragGesture)
-            .offset(x: dragOffset)
-            .scaleEffect(isDragging ? 0.997 : 1)
-            .animation(.easeOut(duration: 0.15), value: isDragging)
         }
         .aspectRatio(
             (CGFloat(columns) + 1.1) / (CGFloat(rows) + 1.1),
@@ -194,7 +191,8 @@ struct ForebruaryView: View {
     }
 
     private func surface(cell: CGFloat) -> some View {
-        let start = frameStartColumn
+        let baseStart = frameStartColumn
+        let start = previewStartColumn(cell: cell, baseStart: baseStart)
         let monthLength = calendar.range(of: .day, in: .month, for: displayedMonth)?.count ?? 31
 
         return ZStack(alignment: .topLeading) {
@@ -285,33 +283,34 @@ struct ForebruaryView: View {
     // MARK: - Dragging
 
     private var dragGesture: some Gesture {
-        DragGesture(minimumDistance: 6, coordinateSpace: .global)
+        DragGesture(minimumDistance: 4, coordinateSpace: .global)
             .onChanged { value in
                 if !isDragging {
                     isDragging = true
+                    NSCursor.closedHand.set()
                 }
-                // Follow the pointer a little, without ever rebuilding the
-                // month mid-gesture — that was what made the drag feel sticky.
-                let limit: CGFloat = 44
-                dragOffset = max(-limit, min(limit, value.translation.width * 0.22))
+                // Track the pointer exactly; the preview snaps to real
+                // columns and is clamped to the fixed 13-column surface.
+                dragOffset = value.translation.width
             }
             .onEnded { value in
+                isDragging = false
                 let steps = monthSteps(for: value)
-                withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) {
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.88)) {
                     dragOffset = 0
-                    isDragging = false
                     if steps != 0 {
                         applyMonthDelta(steps)
                     }
                 }
+                NSCursor.openHand.set()
             }
     }
 
-    /// One month per ~80pt of flick distance, capped so a fast swipe cannot
-    /// jump across the whole year at once.
+    /// One month per ~80pt dragged, capped so a fast swipe cannot jump
+    /// across the whole year at once. Uses the real translation (not the
+    /// predicted momentum) so the direction always matches the gesture.
     private func monthSteps(for value: DragGesture.Value) -> Int {
-        let projected = value.predictedEndTranslation.width
-        let steps = Int((-projected / 80).rounded())
+        let steps = Int((-value.translation.width / 80).rounded())
         return max(-6, min(6, steps))
     }
 
@@ -329,6 +328,18 @@ struct ForebruaryView: View {
         let firstWeekday = settings.weekStart.firstWeekday
         let offset = (weekday - firstWeekday + 7) % 7
         return 7 - offset
+    }
+
+    /// Column of the preview window while dragging. It follows the pointer
+    /// 1:1 but snaps to the nearest date column and never leaves the grid.
+    private func previewStartColumn(cell: CGFloat, baseStart: Int) -> Int {
+        guard dragOffset != 0 else { return baseStart }
+
+        let leftRoom = CGFloat(baseStart - 1) * cell
+        let rightRoom = CGFloat(7 - baseStart) * cell
+        let clamped = min(rightRoom, max(-leftRoom, dragOffset))
+        let shift = Int((clamped / cell).rounded())
+        return min(7, max(1, baseStart + shift))
     }
 
     private var todayCell: (row: Int, column: Int)? {
