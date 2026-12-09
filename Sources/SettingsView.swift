@@ -77,6 +77,22 @@ struct SettingsView: View {
                         .pickerStyle(.segmented)
                         .frame(width: 220)
                     }
+
+                    Divider()
+
+                    HStack {
+                        Text(settings.t(.weekStart))
+                        Spacer()
+                        Picker("", selection: $settings.weekStart) {
+                            Text(settings.t(.weekStartSunday))
+                                .tag(WeekStart.sunday)
+                            Text(settings.t(.weekStartMonday))
+                                .tag(WeekStart.monday)
+                        }
+                        .labelsHidden()
+                        .pickerStyle(.segmented)
+                        .frame(width: 220)
+                    }
                 }
             }
 

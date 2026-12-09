@@ -15,7 +15,7 @@ struct ForebruaryView: View {
     @State private var displayedMonth: Date = ForebruaryCalendar.startOfMonth(for: Date())
     @State private var now = Date()
     @State private var isFollowingToday = true
-    @State private var dragStep = 0
+    @State private var dragOffset: CGFloat = 0
     @State private var isDragging = false
 
     private let columns = 13
@@ -71,15 +71,20 @@ struct ForebruaryView: View {
 
             Spacer(minLength: 20)
 
-            HStack(spacing: 10) {
-                navButton("chevron.left", label: settings.t(.previousMonth)) { stepMonth(-1) }
+            HStack(spacing: 8) {
+                navButton("chevron.backward.2", label: settings.t(.previousYear)) { stepYear(-1) }
 
-                Text(monthTitle)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundColor(.primary)
-                    .frame(width: 170)
+                navButton("chevron.left", label: settings.t(.previousMonth)) { stepMonth(-1) }
+                    .disabled(!canStepMonth(-1))
+                    .opacity(canStepMonth(-1) ? 1 : 0.3)
+
+                monthTitleView
 
                 navButton("chevron.right", label: settings.t(.nextMonth)) { stepMonth(1) }
+                    .disabled(!canStepMonth(1))
+                    .opacity(canStepMonth(1) ? 1 : 0.3)
+
+                navButton("chevron.forward.2", label: settings.t(.nextYear)) { stepYear(1) }
 
                 Button(action: goToToday) {
                     Text(settings.t(.today))
@@ -99,6 +104,24 @@ struct ForebruaryView: View {
         }
     }
 
+    private var monthTitleView: some View {
+        Menu {
+            ForEach(1...12, id: \.self) { month in
+                Button(monthName(month)) { jump(toMonth: month) }
+            }
+        } label: {
+            Text(monthTitle)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundColor(.primary)
+                .frame(width: 150)
+                .contentShape(Rectangle())
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .accessibilityLabel(monthTitle)
+    }
+
     private func navButton(_ systemName: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
@@ -109,6 +132,7 @@ struct ForebruaryView: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
+        .help(label)
         .accessibilityLabel(label)
     }
 
@@ -159,6 +183,7 @@ struct ForebruaryView: View {
                 }
             }
             .highPriorityGesture(dragGesture)
+            .offset(x: dragOffset)
             .scaleEffect(isDragging ? 0.997 : 1)
             .animation(.easeOut(duration: 0.15), value: isDragging)
         }
@@ -182,7 +207,7 @@ struct ForebruaryView: View {
                     let inWindow = column >= start
                         && column < start + windowColumns
                         && day <= monthLength
-                    let isWeekend = inWindow && column >= start + windowColumns - 2
+                    let isWeekend = inWindow && isWeekendColumn(column - start)
 
                     Text("\(day)")
                         .font(.system(size: cell * 0.33, weight: inWindow ? .semibold : .regular))
@@ -214,24 +239,30 @@ struct ForebruaryView: View {
         return weekend ? accent : Color.primary.opacity(0.92)
     }
 
+    /// Whether the given window column (0-based) is a Saturday or Sunday,
+    /// relative to the configured first day of the week.
+    private func isWeekendColumn(_ index: Int) -> Bool {
+        let firstWeekdayIndex = settings.weekStart.firstWeekday - 1
+        let weekdayIndex = (firstWeekdayIndex + index) % 7 // 0 = Sunday, 6 = Saturday
+        return weekdayIndex == 0 || weekdayIndex == 6
+    }
+
     /// The highlighted month: a glass outline with a soft red wash over the
-    /// two weekend columns.
+    /// weekend columns.
     private func windowOverlay(cell: CGFloat) -> some View {
         let radius = cell * 0.24
         let windowWidth = cell * CGFloat(windowColumns)
         let windowHeight = cell * CGFloat(rows)
 
         return ZStack(alignment: .topLeading) {
-            Rectangle()
-                .fill(
-                    LinearGradient(
-                        colors: [accent.opacity(0.01), accent.opacity(0.10)],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                )
-                .frame(width: cell * 2, height: windowHeight)
-                .offset(x: cell * 5)
+            ForEach(0..<windowColumns, id: \.self) { index in
+                if isWeekendColumn(index) {
+                    Rectangle()
+                        .fill(accent.opacity(0.07))
+                        .frame(width: cell, height: windowHeight)
+                        .offset(x: CGFloat(index) * cell)
+                }
+            }
 
             RoundedRectangle(cornerRadius: radius, style: .continuous)
                 .fill(Color.primary.opacity(0.03))
@@ -254,24 +285,34 @@ struct ForebruaryView: View {
     // MARK: - Dragging
 
     private var dragGesture: some Gesture {
-        DragGesture(minimumDistance: 8)
+        DragGesture(minimumDistance: 6, coordinateSpace: .global)
             .onChanged { value in
                 if !isDragging {
-                    withAnimation(.easeOut(duration: 0.15)) { isDragging = true }
+                    isDragging = true
                 }
-
-                let threshold: CGFloat = 72
-                let target = Int(value.translation.width / threshold)
-                guard target != dragStep else { return }
-
-                let delta = target - dragStep
-                dragStep = target
-                stepMonth(-delta)
+                // Follow the pointer a little, without ever rebuilding the
+                // month mid-gesture — that was what made the drag feel sticky.
+                let limit: CGFloat = 44
+                dragOffset = max(-limit, min(limit, value.translation.width * 0.22))
             }
-            .onEnded { _ in
-                dragStep = 0
-                withAnimation(.easeOut(duration: 0.15)) { isDragging = false }
+            .onEnded { value in
+                let steps = monthSteps(for: value)
+                withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) {
+                    dragOffset = 0
+                    isDragging = false
+                    if steps != 0 {
+                        applyMonthDelta(steps)
+                    }
+                }
             }
+    }
+
+    /// One month per ~80pt of flick distance, capped so a fast swipe cannot
+    /// jump across the whole year at once.
+    private func monthSteps(for value: DragGesture.Value) -> Int {
+        let projected = value.predictedEndTranslation.width
+        let steps = Int((-projected / 80).rounded())
+        return max(-6, min(6, steps))
     }
 
     // MARK: - Calendar math
@@ -280,13 +321,14 @@ struct ForebruaryView: View {
         ForebruaryCalendar.calendar
     }
 
-    /// Column of the body grid (1...7) where the window starts.
-    /// Monday-first: 1st on Monday → 7, 1st on Sunday → 1.
+    /// Column of the body grid (1...7) where the window starts, relative to
+    /// the configured first day of the week.
     private var frameStartColumn: Int {
         let firstDay = ForebruaryCalendar.startOfMonth(for: displayedMonth)
         let weekday = calendar.component(.weekday, from: firstDay) // Sunday = 1
-        let mondayIndex = (weekday + 5) % 7                         // Monday = 0
-        return 7 - mondayIndex
+        let firstWeekday = settings.weekStart.firstWeekday
+        let offset = (weekday - firstWeekday + 7) % 7
+        return 7 - offset
     }
 
     private var todayCell: (row: Int, column: Int)? {
@@ -310,11 +352,61 @@ struct ForebruaryView: View {
         displayedMonth.formatted(.dateTime.month(.wide).year().locale(settings.locale))
     }
 
+    private var displayedMonthNumber: Int {
+        calendar.component(.month, from: displayedMonth)
+    }
+
+    private func canStepMonth(_ delta: Int) -> Bool {
+        delta < 0 ? displayedMonthNumber > 1 : displayedMonthNumber < 12
+    }
+
     private func stepMonth(_ delta: Int) {
-        isFollowingToday = false
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
-            displayedMonth = calendar.date(byAdding: .month, value: delta, to: displayedMonth) ?? displayedMonth
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) {
+            applyMonthDelta(delta)
         }
+    }
+
+    /// Changes the month but never leaves the displayed year. At the
+    /// boundaries the move is clamped to January/December.
+    private func applyMonthDelta(_ delta: Int) {
+        let resolvedMonth = min(12, max(1, displayedMonthNumber + delta))
+        guard resolvedMonth != displayedMonthNumber else { return }
+
+        var components = calendar.dateComponents([.year], from: displayedMonth)
+        components.month = resolvedMonth
+        components.day = 1
+        guard let target = calendar.date(from: components) else { return }
+
+        isFollowingToday = false
+        displayedMonth = target
+    }
+
+    private func stepYear(_ delta: Int) {
+        guard let target = calendar.date(byAdding: .year, value: delta, to: displayedMonth) else { return }
+        isFollowingToday = false
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) {
+            displayedMonth = ForebruaryCalendar.startOfMonth(for: target)
+        }
+    }
+
+    private func jump(toMonth month: Int) {
+        var components = calendar.dateComponents([.year], from: displayedMonth)
+        components.month = month
+        components.day = 1
+        guard let target = calendar.date(from: components) else { return }
+        isFollowingToday = false
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) {
+            displayedMonth = target
+        }
+    }
+
+    private func monthName(_ month: Int) -> String {
+        var components = DateComponents()
+        components.year = calendar.component(.year, from: displayedMonth)
+        components.month = month
+        components.day = 1
+        let date = calendar.date(from: components) ?? displayedMonth
+        return date.formatted(.dateTime.month(.wide).locale(settings.locale))
     }
 
     private func goToToday() {
@@ -360,10 +452,10 @@ private struct LiveClock: View {
 // MARK: - Calendar helper
 
 enum ForebruaryCalendar {
-    /// Monday-first Gregorian calendar, independent of the system locale.
+    /// Locale-independent Gregorian calendar used for date math.
     static var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.firstWeekday = 2
+        calendar.firstWeekday = 1
         calendar.locale = Locale(identifier: "en_US_POSIX")
         return calendar
     }

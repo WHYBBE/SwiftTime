@@ -56,6 +56,23 @@ enum AppTheme: String, CaseIterable, Identifiable {
     }
 }
 
+// MARK: - Week start
+
+enum WeekStart: String, CaseIterable, Identifiable {
+    case sunday
+    case monday
+
+    var id: String { rawValue }
+
+    /// `Calendar.Component.weekday` value: Sunday = 1 ... Saturday = 7.
+    var firstWeekday: Int {
+        switch self {
+        case .sunday: return 1
+        case .monday: return 2
+        }
+    }
+}
+
 // MARK: - Strings
 
 enum LocalizedKey: String {
@@ -107,7 +124,14 @@ enum LocalizedKey: String {
     case dragHint
     case previousMonth
     case nextMonth
+    case previousYear
+    case nextYear
     case goToToday
+
+    // Calendar settings
+    case weekStart
+    case weekStartSunday
+    case weekStartMonday
 }
 
 enum L10n {
@@ -154,11 +178,16 @@ enum L10n {
         .themeSystem: "System",
         .themeLight: "Light",
         .themeDark: "Dark",
+        .weekStart: "Week Starts On",
+        .weekStartSunday: "Sunday",
+        .weekStartMonday: "Monday",
 
         .forebruarySubtitle: "Every month is already here — drag to find it",
         .dragHint: "Drag left or right to change month · Inspired by Ilya Birman's Forebruary",
         .previousMonth: "Previous month",
         .nextMonth: "Next month",
+        .previousYear: "Previous year",
+        .nextYear: "Next year",
         .goToToday: "Go to today",
     ]
 
@@ -200,11 +229,16 @@ enum L10n {
         .themeSystem: "跟随系统",
         .themeLight: "浅色",
         .themeDark: "深色",
+        .weekStart: "一周开始",
+        .weekStartSunday: "周日",
+        .weekStartMonday: "周一",
 
         .forebruarySubtitle: "每个月份都已在这里 —— 拖动去寻找它",
         .dragHint: "左右拖动切换月份 · 灵感来自 Ilya Birman 的 Forebruary",
         .previousMonth: "上个月",
         .nextMonth: "下个月",
+        .previousYear: "上一年",
+        .nextYear: "下一年",
         .goToToday: "回到今天",
     ]
 }

@@ -33,6 +33,12 @@ final class AppSettings: ObservableObject {
         }
     }
 
+    @Published var weekStart: WeekStart {
+        didSet {
+            defaults.set(weekStart.rawValue, forKey: Keys.weekStart)
+        }
+    }
+
     private let defaults: UserDefaults
 
     private enum Keys {
@@ -40,6 +46,7 @@ final class AppSettings: ObservableObject {
         static let expectedLifespan = "swifttime.expectedLifespan"
         static let language = "swifttime.language"
         static let theme = "swifttime.theme"
+        static let weekStart = "swifttime.weekStart"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -58,6 +65,7 @@ final class AppSettings: ObservableObject {
 
         language = AppLanguage(rawValue: defaults.string(forKey: Keys.language) ?? "") ?? .system
         theme = AppTheme(rawValue: defaults.string(forKey: Keys.theme) ?? "") ?? .system
+        weekStart = WeekStart(rawValue: defaults.string(forKey: Keys.weekStart) ?? "") ?? .sunday
     }
 
     var timeData: TimeData {
