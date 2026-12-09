@@ -66,7 +66,6 @@ enum LocalizedKey: String {
     case forebruary
 
     // Overview
-    case tagline
     case today
     case thisWeek
     case thisMonth
@@ -123,7 +122,6 @@ enum L10n {
         .lifeInWeeks: "Life in Weeks",
         .forebruary: "Forebruary",
 
-        .tagline: "Time is the most valuable thing you can spend",
         .today: "Today",
         .thisWeek: "This Week",
         .thisMonth: "This Month",
@@ -170,7 +168,6 @@ enum L10n {
         .lifeInWeeks: "人生周表",
         .forebruary: "万年历",
 
-        .tagline: "时间是你最宝贵的财富",
         .today: "今天",
         .thisWeek: "本周",
         .thisMonth: "本月",

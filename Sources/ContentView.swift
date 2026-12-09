@@ -109,21 +109,22 @@ struct ContentView: View {
     private var headerView: some View {
         VStack(spacing: 12) {
             Text("SwiftTime")
-                .font(.system(size: 48, weight: .bold))
-                .foregroundStyle(
+                .font(.system(size: 38, weight: .bold, design: .rounded))
+                .tracking(-0.6)
+                .foregroundStyle(.primary)
+
+            Capsule()
+                .fill(
                     LinearGradient(
                         colors: [.blue, .purple, .pink],
                         startPoint: .leading,
                         endPoint: .trailing
                     )
                 )
-
-            Text(settings.t(.tagline))
-                .font(.system(size: 14))
-                .foregroundColor(.primary.opacity(0.6))
-                .italic()
+                .frame(width: 48, height: 3)
+                .opacity(0.85)
         }
-        .padding(.bottom, 20)
+        .padding(.bottom, 12)
     }
 
     private var progressSection: some View {
