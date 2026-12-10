@@ -17,6 +17,14 @@
   <img src="https://img.shields.io/badge/SwiftUI-0A84FF" alt="SwiftUI">
 </p>
 
+## 截图
+
+| 总览 | 人生年表 |
+|:---:|:---:|
+| ![总览](docs/screenshots/overview-zh.png) | ![人生年表](docs/screenshots/years-zh.png) |
+| **人生周表** | **万年历** |
+| ![人生周表](docs/screenshots/weeks-zh.png) | ![万年历](docs/screenshots/forebruary-zh.png) |
+
 ## 功能
 
 - 年 / 月 / 周 / 日进度一览
@@ -64,6 +72,7 @@ Forebruary 万年历的原创概念来自 Ilya Birman，本项目为独立重新
 |------|------|
 | `Sources/` | 应用源码 |
 | `Resources/Assets.xcassets` | 应用图标（macOS 标准圆角方形，16–1024 px） |
+| `docs/` | README 中使用的截图 |
 | `project.yml` | XcodeGen 工程描述，工程配置的唯一来源 |
 | `SwiftTime.xcodeproj` | 生成的 Xcode 工程 |
 | `SwiftTime.entitlements` | 主应用权限 |

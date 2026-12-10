@@ -17,6 +17,14 @@
   <img src="https://img.shields.io/badge/SwiftUI-0A84FF" alt="SwiftUI">
 </p>
 
+## Screenshots
+
+| Overview | Life in Years |
+|:---:|:---:|
+| ![Overview](docs/screenshots/overview-en.png) | ![Life in Years](docs/screenshots/years-en.png) |
+| **Life in Weeks** | **Forebruary** |
+| ![Life in Weeks](docs/screenshots/weeks-en.png) | ![Forebruary](docs/screenshots/forebruary-en.png) |
+
 ## Features
 
 - Year, month, week and day progress at a glance
@@ -64,6 +72,7 @@ The Forebruary concept was created by Ilya Birman. This project is an independen
 |------|-------------|
 | `Sources/` | App source code |
 | `Resources/Assets.xcassets` | App icon (macOS standard rounded square, 16–1024 px) |
+| `docs/` | Screenshots used in this README |
 | `project.yml` | XcodeGen spec — the source of truth for project settings |
 | `SwiftTime.xcodeproj` | Generated Xcode project |
 | `SwiftTime.entitlements` | App entitlements |
