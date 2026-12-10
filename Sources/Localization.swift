@@ -132,6 +132,16 @@ enum LocalizedKey: String {
     case weekStart
     case weekStartSunday
     case weekStartMonday
+
+    // About
+    case aboutApp
+    case aboutTagline
+    case versionLabel
+    case licenseLabel
+    case upstreamLabel
+    case forebruaryCredit
+    case viewOnGitHub
+    case close
 }
 
 enum L10n {
@@ -181,6 +191,15 @@ enum L10n {
         .weekStart: "Week Starts On",
         .weekStartSunday: "Sunday",
         .weekStartMonday: "Monday",
+
+        .aboutApp: "About SwiftTime",
+        .aboutTagline: "Life progress and a perpetual calendar, in one place.",
+        .versionLabel: "Version",
+        .licenseLabel: "License",
+        .upstreamLabel: "Upstream",
+        .forebruaryCredit: "The Forebruary calendar concept is by Ilya Birman.",
+        .viewOnGitHub: "View on GitHub",
+        .close: "Close",
 
         .forebruarySubtitle: "Every month is already here — drag to find it",
         .dragHint: "Drag the window onto a month · Click the months on the card to switch shared positions · Inspired by Ilya Birman's Forebruary",
@@ -232,6 +251,15 @@ enum L10n {
         .weekStart: "一周开始",
         .weekStartSunday: "周日",
         .weekStartMonday: "周一",
+
+        .aboutApp: "关于 SwiftTime",
+        .aboutTagline: "人生进度与万年历，一处查看。",
+        .versionLabel: "版本",
+        .licenseLabel: "开源协议",
+        .upstreamLabel: "上游仓库",
+        .forebruaryCredit: "万年历（Forebruary）概念来自 Ilya Birman。",
+        .viewOnGitHub: "在 GitHub 上查看",
+        .close: "关闭",
 
         .forebruarySubtitle: "每个月份都已在这里 —— 拖动去寻找它",
         .dragHint: "拖动窗口对准月份 · 点击卡片上的月份可切换共享位置 · 灵感来自 Ilya Birman 的 Forebruary",

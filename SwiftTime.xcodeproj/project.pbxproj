@@ -10,6 +10,7 @@
 		1B12F351D16F378BC5B7D27E /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 256297B9F6FC054DC238B225 /* AppSettings.swift */; };
 		363B4D9639CE23094E8BB3CB /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CECAB495465D2A4B8417BD4 /* Localization.swift */; };
 		435AAFFDEEC3740C8D860007 /* ProgressBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B83EE3AE822E6BE1DFBD239A /* ProgressBarView.swift */; };
+		4D25CE6FB6B80E63A2D49F9E /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F28D391F812919F934F38FC /* AboutView.swift */; };
 		6675B1704A58CD81061545D4 /* LiquidGlass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B8BD3E7670DB3ED78A28C76 /* LiquidGlass.swift */; };
 		678636F4C085979E7119D8C8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 69BF073B878E2886CF6F3938 /* Assets.xcassets */; };
 		6D838661723012FF2B02D990 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 773468203E4E39469BB3E0A4 /* SettingsView.swift */; };
@@ -27,6 +28,7 @@
 		256297B9F6FC054DC238B225 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		3CECAB495465D2A4B8417BD4 /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
 		4B8BD3E7670DB3ED78A28C76 /* LiquidGlass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlass.swift; sourceTree = "<group>"; };
+		5F28D391F812919F934F38FC /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
 		6842C53AE7FF1CEFAA6A884D /* ForebruaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForebruaryView.swift; sourceTree = "<group>"; };
 		69BF073B878E2886CF6F3938 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		6FFF592C4B2804F95560F78B /* SwiftTime.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwiftTime.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -58,6 +60,7 @@
 		DB64EC856E188DD5F5493B06 /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				5F28D391F812919F934F38FC /* AboutView.swift */,
 				256297B9F6FC054DC238B225 /* AppSettings.swift */,
 				77C6E968C8A22D16A6FE03EC /* ContentView.swift */,
 				6842C53AE7FF1CEFAA6A884D /* ForebruaryView.swift */,
@@ -152,6 +155,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4D25CE6FB6B80E63A2D49F9E /* AboutView.swift in Sources */,
 				1B12F351D16F378BC5B7D27E /* AppSettings.swift in Sources */,
 				B09CBEF455941ABCAF8BD18D /* ContentView.swift in Sources */,
 				C7AB556D34BA099B09909777 /* ForebruaryView.swift in Sources */,
@@ -242,7 +246,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = SwiftTime;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSHighResolutionCapable = YES;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 0x574859";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -264,7 +268,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = SwiftTime;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSHighResolutionCapable = YES;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 0x574859";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",

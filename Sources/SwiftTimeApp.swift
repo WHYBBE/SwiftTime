@@ -5,6 +5,7 @@ import AppKit
 struct SwiftTimeApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @StateObject private var settings = AppSettings()
+    @Environment(\.openWindow) private var openWindow
 
     var body: some Scene {
         WindowGroup {
@@ -15,7 +16,22 @@ struct SwiftTimeApp: App {
         .windowStyle(.hiddenTitleBar)
         .commands {
             CommandGroup(replacing: .newItem) { }
+            CommandGroup(replacing: .appInfo) {
+                Button(settings.t(.aboutApp)) {
+                    openWindow(id: "about")
+                }
+            }
         }
+
+        // Custom About window, opened from the app menu.
+        Window(settings.t(.aboutApp), id: "about") {
+            AboutView()
+                .environmentObject(settings)
+                .preferredColorScheme(settings.theme.colorScheme)
+        }
+        .windowResizability(.contentSize)
+        .defaultLaunchBehavior(.suppressed)
+        .defaultPosition(.center)
 
         // Standard app menu: SwiftTime ▸ Settings… (⌘,)
         Settings {

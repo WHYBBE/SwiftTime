@@ -1,8 +1,10 @@
 # SwiftTime
 
-macOS 人生时间 / 进度可视化应用（SwiftUI，Swift 6，macOS 15+）。
+macOS 人生时间 / 进度可视化应用（SwiftUI，Swift 6，macOS 15+）。当前版本 **1.0**。
 
-功能：年/月/周/日进度、人生周网格、统计卡片；Forebruary 风格的万年历（月份窗口可自由拖动，松手自动校准到最近的月份位置；自动识别月份，识别不出显示“-”；同一位置对应的多个月份会直接列出，点击即可切换；支持年/月直接切换，带实时时钟）；界面支持中英文切换（跟随系统 / 中文 / English）与主题切换（跟随系统 / 浅色 / 深色），并可设置一周从周日或周一开始；设置可从窗口工具栏右上角齿轮（Liquid Glass）或 `⌘,` 打开，修改即时生效并持久化。
+上游仓库：<https://github.com/whynbnb/SwiftTime> · 开源协议：MIT
+
+功能：年/月/周/日进度、人生周网格、统计卡片；Forebruary 风格的万年历（月份窗口可自由拖动，松手自动校准到最近的月份位置；自动识别月份，识别不出显示“-”；同一位置对应的多个月份会直接列出，点击即可切换；支持年/月直接切换，带实时时钟）；界面支持中英文切换（跟随系统 / 中文 / English）与主题切换（跟随系统 / 浅色 / 深色），并可设置一周从周日或周一开始；设置可从窗口工具栏右上角齿轮（Liquid Glass）或 `⌘,` 打开，修改即时生效并持久化。应用菜单 `SwiftTime ▸ 关于 SwiftTime` 可查看版本、开源协议、上游仓库与致谢。
 
 ## 用 Xcode 打开
 
@@ -41,6 +43,18 @@ swift run SwiftTime
 - 开发团队：`N92PMG7782`（Personal Team）
 - 主应用**未开启沙盒**（`SwiftTime.entitlements`），方便与后续小组件共享文件。
 
+## 版本
+
+当前版本 **1.0**（Build 1），在 `project.yml` 的 `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` 中维护，关于窗口会读取应用包内的版本号。
+
+## 开源协议
+
+本项目以 [MIT License](LICENSE) 开源，Copyright © 2026 0x574859。
+
+上游仓库：<https://github.com/whynbnb/SwiftTime>
+
+Forebruary 万年历的原创概念来自 Ilya Birman，本项目在其基础上重新实现，并非原版复刻。
+
 ## 目录
 
 | 路径 | 说明 |
@@ -50,3 +64,4 @@ swift run SwiftTime
 | `project.yml` | XcodeGen 工程描述（工程配置的唯一来源） |
 | `SwiftTime.xcodeproj` | 生成产物，可直接打开 |
 | `SwiftTime.entitlements` | 主应用权限 |
+| `LICENSE` | MIT 开源协议 |

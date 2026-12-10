@@ -34,7 +34,7 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: SwiftTime
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
         INFOPLIST_KEY_NSHighResolutionCapable: YES
-        INFOPLIST_KEY_NSHumanReadableCopyright: ""
+        INFOPLIST_KEY_NSHumanReadableCopyright: "Copyright © 2026 0x574859"
         SWIFT_EMIT_LOC_STRINGS: YES
     entitlements:
       path: SwiftTime.entitlements
