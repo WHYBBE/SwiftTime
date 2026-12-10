@@ -145,6 +145,10 @@ enum LocalizedKey: String {
     case milestoneEighty
     case milestoneHundred
 
+    // Grid tooltips
+    case ageTooltip
+    case weekTooltip
+
     // About
     case aboutApp
     case aboutTagline
@@ -214,6 +218,9 @@ enum L10n {
         .milestoneSeventy: "Rare Longevity",
         .milestoneEighty: "Venerable Age",
         .milestoneHundred: "A Century",
+
+        .ageTooltip: "Age %d–%d · %@",
+        .weekTooltip: "Week %d · %@",
 
         .aboutApp: "About SwiftTime",
         .aboutTagline: "Life progress and a perpetual calendar, in one place.",
@@ -285,6 +292,9 @@ enum L10n {
         .milestoneSeventy: "古稀",
         .milestoneEighty: "耄耋",
         .milestoneHundred: "期颐",
+
+        .ageTooltip: "%d–%d 岁 · %@",
+        .weekTooltip: "第 %d 周 · %@",
 
         .aboutApp: "关于 SwiftTime",
         .aboutTagline: "人生进度与万年历，一处查看。",
