@@ -24,7 +24,7 @@ xcodebuild -project SwiftTime.xcodeproj -scheme SwiftTime \
 ```
 
 修改 `project.yml`（新增文件/目标/签名设置）后重新执行 `xcodegen generate` 即可。
-`Sources/` 目录下的文件会被自动纳入 target，无需手动改工程。
+`Sources/` 目录下的源码和 `Resources/` 下的资源（如 `Assets.xcassets` 应用图标）会被自动纳入 target，无需手动改工程。
 
 ## Swift Package 方式
 
@@ -46,6 +46,7 @@ swift run SwiftTime
 | 路径 | 说明 |
 |------|------|
 | `Sources/` | 应用源码 |
+| `Resources/Assets.xcassets` | 应用图标（macOS 标准圆角方形，含 16–1024 全尺寸） |
 | `project.yml` | XcodeGen 工程描述（工程配置的唯一来源） |
 | `SwiftTime.xcodeproj` | 生成产物，可直接打开 |
 | `SwiftTime.entitlements` | 主应用权限 |
