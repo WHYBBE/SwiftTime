@@ -133,6 +133,18 @@ enum LocalizedKey: String {
     case weekStartSunday
     case weekStartMonday
 
+    // Life milestones
+    case lifeMilestones
+    case lifeMilestonesNote
+    case milestoneLegend
+    case milestoneThirty
+    case milestoneForty
+    case milestoneFifty
+    case milestoneSixty
+    case milestoneSeventy
+    case milestoneEighty
+    case milestoneHundred
+
     // About
     case aboutApp
     case aboutTagline
@@ -191,6 +203,17 @@ enum L10n {
         .weekStart: "Week Starts On",
         .weekStartSunday: "Sunday",
         .weekStartMonday: "Monday",
+
+        .lifeMilestones: "Life Milestones",
+        .lifeMilestonesNote: "Show the traditional Chinese age names and their color bands on the life grids.",
+        .milestoneLegend: "Traditional age milestones",
+        .milestoneThirty: "Standing Firm",
+        .milestoneForty: "Beyond Doubt",
+        .milestoneFifty: "Knowing Destiny",
+        .milestoneSixty: "Receptive Ear",
+        .milestoneSeventy: "Rare Longevity",
+        .milestoneEighty: "Venerable Age",
+        .milestoneHundred: "A Century",
 
         .aboutApp: "About SwiftTime",
         .aboutTagline: "Life progress and a perpetual calendar, in one place.",
@@ -251,6 +274,17 @@ enum L10n {
         .weekStart: "一周开始",
         .weekStartSunday: "周日",
         .weekStartMonday: "周一",
+
+        .lifeMilestones: "人生阶段里程碑",
+        .lifeMilestonesNote: "在人生年表和周表中显示中国古代年龄称谓及对应色带。",
+        .milestoneLegend: "古代年龄称谓",
+        .milestoneThirty: "而立",
+        .milestoneForty: "不惑",
+        .milestoneFifty: "知天命",
+        .milestoneSixty: "耳顺",
+        .milestoneSeventy: "古稀",
+        .milestoneEighty: "耄耋",
+        .milestoneHundred: "期颐",
 
         .aboutApp: "关于 SwiftTime",
         .aboutTagline: "人生进度与万年历，一处查看。",

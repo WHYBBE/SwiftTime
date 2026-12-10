@@ -33,7 +33,11 @@ struct LifeWeeksGridView: View {
                         let y = startY + CGFloat(row) * (squareSize + spacing)
 
                         let rect = CGRect(x: x, y: y, width: squareSize, height: squareSize)
-                        let color = index < weeksLived ? Color.purple : Color.gray.opacity(0.2)
+                        let color = LifeMilestonePalette.color(
+                            forWeek: index,
+                            lived: index < weeksLived,
+                            milestonesEnabled: settings.showLifeMilestones
+                        )
 
                         context.fill(
                             RoundedRectangle(cornerRadius: 1).path(in: rect),
@@ -43,23 +47,35 @@ struct LifeWeeksGridView: View {
                 }
                 .frame(height: CGFloat((totalWeeks + columns - 1) / columns) * (squareSize + spacing))
 
-                HStack(spacing: 40) {
-                    HStack(spacing: 10) {
-                        RoundedRectangle(cornerRadius: 2)
-                            .fill(Color.purple)
-                            .frame(width: 16, height: 16)
-                        Text(settings.t(.livedWeeks, weeksLived))
-                            .font(.system(size: 13))
-                            .foregroundColor(.primary.opacity(0.8))
+                VStack(spacing: 12) {
+                    HStack(spacing: 40) {
+                        HStack(spacing: 10) {
+                            LifeLegendSwatch(
+                                gradient: settings.showLifeMilestones,
+                                size: 16,
+                                cornerRadius: 2
+                            )
+                            Text(settings.t(.livedWeeks, weeksLived))
+                                .font(.system(size: 13))
+                                .foregroundColor(.primary.opacity(0.8))
+                        }
+
+                        HStack(spacing: 10) {
+                            LifeLegendSwatch(
+                                color: .gray,
+                                gradient: settings.showLifeMilestones,
+                                opacity: settings.showLifeMilestones ? 0.12 : 0.2,
+                                size: 16,
+                                cornerRadius: 2
+                            )
+                            Text(settings.t(.remainingWeeks, totalWeeks - weeksLived))
+                                .font(.system(size: 13))
+                                .foregroundColor(.primary.opacity(0.8))
+                        }
                     }
 
-                    HStack(spacing: 10) {
-                        RoundedRectangle(cornerRadius: 2)
-                            .fill(Color.gray.opacity(0.2))
-                            .frame(width: 16, height: 16)
-                        Text(settings.t(.remainingWeeks, totalWeeks - weeksLived))
-                            .font(.system(size: 13))
-                            .foregroundColor(.primary.opacity(0.8))
+                    if settings.showLifeMilestones {
+                        LifeMilestoneLegend()
                     }
                 }
                 .padding(.top, 8)

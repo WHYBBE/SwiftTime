@@ -39,6 +39,14 @@ final class AppSettings: ObservableObject {
         }
     }
 
+    /// Show the traditional Chinese age milestones and their color bands on
+    /// the Life in Years / Life in Weeks grids.
+    @Published var showLifeMilestones: Bool {
+        didSet {
+            defaults.set(showLifeMilestones, forKey: Keys.showLifeMilestones)
+        }
+    }
+
     private let defaults: UserDefaults
 
     private enum Keys {
@@ -47,6 +55,7 @@ final class AppSettings: ObservableObject {
         static let language = "swifttime.language"
         static let theme = "swifttime.theme"
         static let weekStart = "swifttime.weekStart"
+        static let showLifeMilestones = "swifttime.showLifeMilestones"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -66,6 +75,7 @@ final class AppSettings: ObservableObject {
         language = AppLanguage(rawValue: defaults.string(forKey: Keys.language) ?? "") ?? .system
         theme = AppTheme(rawValue: defaults.string(forKey: Keys.theme) ?? "") ?? .system
         weekStart = WeekStart(rawValue: defaults.string(forKey: Keys.weekStart) ?? "") ?? .sunday
+        showLifeMilestones = defaults.object(forKey: Keys.showLifeMilestones) as? Bool ?? true
     }
 
     var timeData: TimeData {

@@ -24,29 +24,47 @@ struct LifeYearsGridView: View {
             LazyVGrid(columns: Array(repeating: GridItem(.fixed(24), spacing: 6), count: columns), spacing: 6) {
                 ForEach(0..<totalYears, id: \.self) { index in
                     RoundedRectangle(cornerRadius: 4)
-                        .fill(index < yearsLived ? Color.purple : Color.gray.opacity(0.2))
+                        .fill(
+                            LifeMilestonePalette.color(
+                                forAge: index,
+                                lived: index < yearsLived,
+                                milestonesEnabled: settings.showLifeMilestones
+                            )
+                        )
                         .frame(width: 24, height: 24)
                 }
             }
             .padding(.vertical, 16)
 
-            HStack(spacing: 40) {
-                HStack(spacing: 10) {
-                    RoundedRectangle(cornerRadius: 3)
-                        .fill(Color.purple)
-                        .frame(width: 20, height: 20)
-                    Text(settings.t(.livedYears, yearsLived))
-                        .font(.system(size: 13))
-                        .foregroundColor(.primary.opacity(0.8))
+            VStack(spacing: 12) {
+                HStack(spacing: 40) {
+                    HStack(spacing: 10) {
+                        LifeLegendSwatch(
+                            gradient: settings.showLifeMilestones,
+                            size: 20,
+                            cornerRadius: 3
+                        )
+                        Text(settings.t(.livedYears, yearsLived))
+                            .font(.system(size: 13))
+                            .foregroundColor(.primary.opacity(0.8))
+                    }
+
+                    HStack(spacing: 10) {
+                        LifeLegendSwatch(
+                            color: .gray,
+                            gradient: settings.showLifeMilestones,
+                            opacity: settings.showLifeMilestones ? 0.12 : 0.2,
+                            size: 20,
+                            cornerRadius: 3
+                        )
+                        Text(settings.t(.remainingYears, totalYears - yearsLived))
+                            .font(.system(size: 13))
+                            .foregroundColor(.primary.opacity(0.8))
+                    }
                 }
 
-                HStack(spacing: 10) {
-                    RoundedRectangle(cornerRadius: 3)
-                        .fill(Color.gray.opacity(0.2))
-                        .frame(width: 20, height: 20)
-                    Text(settings.t(.remainingYears, totalYears - yearsLived))
-                        .font(.system(size: 13))
-                        .foregroundColor(.primary.opacity(0.8))
+                if settings.showLifeMilestones {
+                    LifeMilestoneLegend()
                 }
             }
         }

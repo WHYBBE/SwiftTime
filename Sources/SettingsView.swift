@@ -93,6 +93,19 @@ struct SettingsView: View {
                         .pickerStyle(.segmented)
                         .frame(width: 220)
                     }
+
+                    Divider()
+
+                    Toggle(isOn: $settings.showLifeMilestones) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(settings.t(.lifeMilestones))
+                            Text(settings.t(.lifeMilestonesNote))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .toggleStyle(.switch)
                 }
             }
 
