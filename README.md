@@ -10,9 +10,12 @@
 
 > Vibe Coding而成（DeepSeek V4.1 Flash 1017 / OpenCode）
 
-SwiftUI · Swift 6 (strict concurrency) · macOS 15+ · Version **1.0**
-
-Upstream: <https://github.com/whynbnb/SwiftTime> · License: MIT
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/whynbnb/SwiftTime" alt="MIT License"></a>
+  <img src="https://img.shields.io/badge/macOS-15%2B-black?logo=apple" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white" alt="Swift 6">
+  <img src="https://img.shields.io/badge/SwiftUI-0A84FF" alt="SwiftUI">
+</p>
 
 ## Features
 
@@ -48,14 +51,6 @@ swift run SwiftTime
 ```
 
 Re-run `xcodegen generate` after changing `project.yml`. Files in `Sources/` and `Resources/` are picked up automatically.
-
-## Signing
-
-- Bundle ID: `me.whynbnb.SwiftTime`
-- Team: `N92PMG7782` (Personal Team)
-- The app is **not sandboxed** (`SwiftTime.entitlements`), so it can share files with future widgets
-
-The version is maintained in `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` in `project.yml`; the About window reads it from the bundle.
 
 ## License
 

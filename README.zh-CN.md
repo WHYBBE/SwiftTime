@@ -10,9 +10,12 @@
 
 > Vibe Coding而成（DeepSeek V4.1 Flash 1017 / OpenCode）
 
-SwiftUI · Swift 6（严格并发）· macOS 15+ · 版本 **1.0**
-
-上游仓库：<https://github.com/whynbnb/SwiftTime> · 开源协议：MIT
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/whynbnb/SwiftTime" alt="MIT 开源协议"></a>
+  <img src="https://img.shields.io/badge/macOS-15%2B-black?logo=apple" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white" alt="Swift 6">
+  <img src="https://img.shields.io/badge/SwiftUI-0A84FF" alt="SwiftUI">
+</p>
 
 ## 功能
 
@@ -48,14 +51,6 @@ swift run SwiftTime
 ```
 
 修改 `project.yml` 后重新执行 `xcodegen generate`。`Sources/` 与 `Resources/` 下的文件会被自动纳入。
-
-## 签名
-
-- Bundle ID：`me.whynbnb.SwiftTime`
-- 开发团队：`N92PMG7782`（Personal Team）
-- 主应用**未开启沙盒**（`SwiftTime.entitlements`），方便与后续小组件共享文件
-
-版本号在 `project.yml` 的 `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` 中维护，关于窗口会从应用包读取。
 
 ## 开源协议
 
