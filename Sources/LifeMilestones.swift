@@ -35,10 +35,10 @@ enum LifeMilestone: Int, CaseIterable, Identifiable {
         case .thirty: return Color(red: 0.29, green: 0.53, blue: 0.94)
         case .forty: return Color(red: 0.11, green: 0.64, blue: 0.65)
         case .fifty: return Color(red: 0.24, green: 0.67, blue: 0.38)
-        case .sixty: return Color(red: 0.84, green: 0.64, blue: 0.14)
+        case .sixty: return Color(red: 0.76, green: 0.80, blue: 0.22)
         case .seventy: return Color(red: 0.93, green: 0.49, blue: 0.12)
         case .eighty: return Color(red: 0.86, green: 0.30, blue: 0.31)
-        case .hundred: return Color(red: 0.77, green: 0.35, blue: 0.69)
+        case .hundred: return Color(red: 0.85, green: 0.68, blue: 0.20)
         }
     }
 
@@ -112,36 +112,45 @@ struct LifeMilestoneLegend: View {
 
     var showsCaption = true
 
+    /// Only milestones that can still be reached with the configured lifespan.
+    private var milestones: [LifeMilestone] {
+        LifeMilestone.allCases.filter { $0.startAge <= settings.expectedLifespan }
+    }
+
     var body: some View {
-        VStack(spacing: 7) {
-            if showsCaption {
-                Text(settings.t(.milestoneLegend))
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(.secondary)
-            }
-
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 14) {
-                    ForEach(LifeMilestone.allCases) { milestone in
-                        chip(milestone)
-                    }
+        if milestones.isEmpty {
+            EmptyView()
+        } else {
+            VStack(spacing: 7) {
+                if showsCaption {
+                    Text(settings.t(.milestoneLegend))
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.secondary)
                 }
-                .fixedSize(horizontal: true, vertical: false)
 
-                VStack(spacing: 7) {
+                ViewThatFits(in: .horizontal) {
                     HStack(spacing: 14) {
-                        ForEach(Array(LifeMilestone.allCases.prefix(4))) { milestone in
+                        ForEach(milestones) { milestone in
                             chip(milestone)
                         }
                     }
                     .fixedSize(horizontal: true, vertical: false)
 
-                    HStack(spacing: 14) {
-                        ForEach(Array(LifeMilestone.allCases.dropFirst(4))) { milestone in
-                            chip(milestone)
+                    VStack(spacing: 7) {
+                        HStack(spacing: 14) {
+                            ForEach(Array(milestones.prefix(4))) { milestone in
+                                chip(milestone)
+                            }
                         }
+                        .fixedSize(horizontal: true, vertical: false)
+
+                        HStack(spacing: 14) {
+                            ForEach(Array(milestones.dropFirst(4))) { milestone in
+                                chip(milestone)
+                            }
+                        }
+                        .fixedSize(horizontal: true, vertical: false)
                     }
-                    .fixedSize(horizontal: true, vertical: false)
                 }
             }
         }

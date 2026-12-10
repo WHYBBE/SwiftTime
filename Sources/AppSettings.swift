@@ -69,7 +69,7 @@ final class AppSettings: ObservableObject {
             defaults.set(fallback.timeIntervalSince1970, forKey: Keys.birthDate)
         }
 
-        let savedLifespan = defaults.object(forKey: Keys.expectedLifespan) as? Int ?? 80
+        let savedLifespan = defaults.object(forKey: Keys.expectedLifespan) as? Int ?? 100
         expectedLifespan = min(max(savedLifespan, 1), 120)
 
         language = AppLanguage(rawValue: defaults.string(forKey: Keys.language) ?? "") ?? .system
