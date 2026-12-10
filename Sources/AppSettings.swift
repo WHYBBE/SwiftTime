@@ -47,6 +47,18 @@ final class AppSettings: ObservableObject {
         }
     }
 
+    /// Last selected main tab, restored on the next launch.
+    @Published var selectedTab: Int {
+        didSet {
+            let clamped = min(max(selectedTab, 0), 3)
+            if clamped != selectedTab {
+                selectedTab = clamped
+                return
+            }
+            defaults.set(clamped, forKey: Keys.selectedTab)
+        }
+    }
+
     private let defaults: UserDefaults
 
     private enum Keys {
@@ -56,6 +68,7 @@ final class AppSettings: ObservableObject {
         static let theme = "swifttime.theme"
         static let weekStart = "swifttime.weekStart"
         static let showLifeMilestones = "swifttime.showLifeMilestones"
+        static let selectedTab = "swifttime.selectedTab"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -76,6 +89,7 @@ final class AppSettings: ObservableObject {
         theme = AppTheme(rawValue: defaults.string(forKey: Keys.theme) ?? "") ?? .system
         weekStart = WeekStart(rawValue: defaults.string(forKey: Keys.weekStart) ?? "") ?? .sunday
         showLifeMilestones = defaults.object(forKey: Keys.showLifeMilestones) as? Bool ?? true
+        selectedTab = min(max(defaults.object(forKey: Keys.selectedTab) as? Int ?? 0, 0), 3)
     }
 
     var timeData: TimeData {

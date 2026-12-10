@@ -28,6 +28,13 @@ struct ForebruaryView: View {
 
     private let accent = Color(red: 0.96, green: 0.30, blue: 0.26)
 
+    private enum StoredKeys {
+        static let year = "swifttime.forebruary.year"
+        static let month = "swifttime.forebruary.month"
+        static let windowLeft = "swifttime.forebruary.windowLeft"
+        static let hasState = "swifttime.forebruary.hasState"
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 28) {
@@ -51,10 +58,19 @@ struct ForebruaryView: View {
             guard !didInitialize else { return }
             didInitialize = true
             now = Date()
-            calibrateWindowToAnchor(animated: false)
+            restoreState()
         }
         .onChange(of: settings.weekStart) { _, _ in
+            // The week start changes the month shapes; keep the same month
+            // and save the new window position.
             calibrateWindowToAnchor(animated: false)
+            saveState()
+        }
+        .onChange(of: year) { _, _ in
+            saveState()
+        }
+        .onChange(of: anchorMonth) { _, _ in
+            saveState()
         }
     }
 
@@ -399,7 +415,47 @@ struct ForebruaryView: View {
                     }
                     updateAnchor(for: target)
                 }
+
+                // Remember where the window was left.
+                saveState()
             }
+    }
+
+    // MARK: - Persistence
+
+    /// Restore the last year, month and window position. Falls back to
+    /// today's month the first time, or when the saved position no longer
+    /// maps to a month (for example after changing the week start).
+    private func restoreState() {
+        let defaults = UserDefaults.standard
+        let savedYear = defaults.integer(forKey: StoredKeys.year)
+        let savedMonth = defaults.integer(forKey: StoredKeys.month)
+        let savedLeft = defaults.object(forKey: StoredKeys.windowLeft) as? Double
+
+        if defaults.bool(forKey: StoredKeys.hasState),
+           (1...9999).contains(savedYear),
+           (1...12).contains(savedMonth),
+           let savedLeft,
+           (1.0...7.0).contains(savedLeft) {
+            year = savedYear
+            anchorMonth = savedMonth
+            windowLeft = CGFloat(savedLeft)
+
+            if alignedColumn == nil || recognizedMonth == nil {
+                calibrateWindowToAnchor(animated: false)
+            }
+            saveState()
+        } else {
+            calibrateWindowToAnchor(animated: false)
+        }
+    }
+
+    private func saveState() {
+        let defaults = UserDefaults.standard
+        defaults.set(year, forKey: StoredKeys.year)
+        defaults.set(anchorMonth, forKey: StoredKeys.month)
+        defaults.set(Double(windowLeft), forKey: StoredKeys.windowLeft)
+        defaults.set(true, forKey: StoredKeys.hasState)
     }
 
     // MARK: - Recognition

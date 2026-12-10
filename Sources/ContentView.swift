@@ -6,7 +6,6 @@ struct ContentView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var currentTime = Date()
     @State private var showSettings = false
-    @State private var selectedTab = 0
 
     let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -18,7 +17,7 @@ struct ContentView: View {
         ZStack {
             background
 
-            TabView(selection: $selectedTab) {
+            TabView(selection: $settings.selectedTab) {
                 overviewTab
                     .tabItem {
                         Label(settings.t(.overview), systemImage: "chart.bar.fill")
